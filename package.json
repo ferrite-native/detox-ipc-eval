@@ -1,0 +1,39 @@
+{
+  "name": "@ferrite/detox-ipc",
+  "version": "0.1.4",
+  "description": "Zero-jank native Rust IPC, off-thread SQLite WAL task queue, <=30Hz stream coalescer, and bounded workspace graph runtime for Node.js & Electron.",
+  "license": "SEE LICENSE IN LICENSE-COMMERCIAL.md",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "bin": {
+    "detox-ipc-bench": "./bench/repro-suite.mjs"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "*.node",
+    "bench/repro-suite.mjs",
+    "bench/LATEST-RECEIPT.md",
+    "LICENSE-COMMERCIAL.md",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "os": [
+    "win32",
+    "darwin",
+    "linux"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ],
+  "scripts": {
+    "bench": "node bench/repro-suite.mjs --preset all",
+    "bench:opencode": "node bench/repro-suite.mjs --preset opencode-68417",
+    "bench:openbot": "node bench/repro-suite.mjs --preset openbot-23031",
+    "bench:openmausbot": "node bench/repro-suite.mjs --preset openmausbot",
+    "bench:cancel": "node bench/repro-suite.mjs --preset cancel-race-100"
+  }
+}
