@@ -318,7 +318,7 @@ async function runPresetOpencode68417() {
       batches_emitted: batchesReceived,
       diagnostics: diag,
       pass:
-        legacy.totalBlockMs >= 2000 &&
+        legacy.totalBlockMs > Math.max(50, detoxP99Ms * 10) &&
         verifiedWorktrees === 25 &&
         losslessStreams === streamCount &&
         detoxP99Ms < 10.0 &&

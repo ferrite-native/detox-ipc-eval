@@ -20,7 +20,7 @@ jobs:
           - os: ubuntu-latest
             label: linux-x64-gnu
             addon: detox-ipc.linux-x64-gnu.node
-          - os: macos-14
+          - os: macos-latest
             label: darwin-arm64 (Apple Silicon)
             addon: detox-ipc.darwin-arm64.node
           - os: windows-latest
