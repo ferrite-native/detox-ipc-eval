@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>@ferrite/detox-ipc — Native Rust IPC, SQLite WAL &amp; Worktree Runtime for Electron &amp; Node.js</title>
+  <meta name="description" content="Eliminate Electron renderer freezes, VS Code ExtensionHost stalls, SQLITE_BUSY locks, and orphan child processes in 30 seconds. Prebuilt native N-API binaries for Windows, macOS ARM64, and Linux x64." />
+  <style>
+    :root {
+      --bg: #06090f;
+      --panel: #0e141f;
+      --panel-alt: #131c2b;
+      --border: #223047;
+      --emerald: #34d399;
+      --cyan: #38bdf8;
+      --amber: #fbbf24;
+      --text: #e6edf3;
+      --muted: #94a3b8;
+      --mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% -10%, #132540 0%, var(--bg) 52%);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.55;
+      padding: 0 20px 80px;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 48px;
+    }
+    .logo { font-family: var(--mono); font-weight: 700; font-size: 15px; color: var(--text); text-decoration: none; }
+    .logo span { color: var(--emerald); }
+    .nav-links { display: flex; gap: 16px; align-items: center; font-size: 13.5px; }
+    .nav-links a { color: var(--muted); text-decoration: none; }
+    .nav-links a:hover { color: var(--text); }
+
+    .hero { text-align: center; max-width: 840px; margin: 0 auto 48px; }
+    .pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--emerald);
+      background: rgba(52, 211, 153, 0.1);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(30px, 4.6vw, 48px);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin-bottom: 18px;
+    }
+    .lead { font-size: 17.5px; color: var(--muted); max-width: 720px; margin: 0 auto 28px; }
+
+    .install-box {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      background: #090e17;
+      border: 1px solid #2b3e5c;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-family: var(--mono);
+      font-size: 13.5px;
+      color: #bae6fd;
+      margin-bottom: 14px;
+    }
+    .copy-btn {
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--emerald);
+      background: rgba(52, 211, 153, 0.16);
+      color: #ecfdf5;
+    }
+    .copy-btn:hover { background: rgba(52, 211, 153, 0.28); }
+    .eval-note { font-size: 12.5px; color: var(--muted); font-family: var(--mono); }
+
+    .bench-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+    .b-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .b-tag { font-family: var(--mono); font-size: 11px; color: var(--cyan); text-transform: uppercase; }
+    .b-num { font-family: var(--mono); font-size: 28px; font-weight: 800; color: var(--emerald); margin: 8px 0 4px; }
+    .b-sub { font-size: 13px; color: var(--muted); }
+
+    .roi-panel {
+      background: linear-gradient(135deg, #0f1b2d 0%, #0b1320 100%);
+      border: 1px solid #2a3d59;
+      border-radius: 14px;
+      padding: 28px;
+      margin-bottom: 48px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+      align-items: center;
+    }
+    .roi-panel h2 { font-size: 22px; margin-bottom: 8px; }
+    .roi-slider-row { margin-top: 14px; }
+    .roi-slider-row label { display: block; font-family: var(--mono); font-size: 12.5px; color: #cbd5e1; margin-bottom: 6px; }
+    input[type="range"] { width: 100%; accent-color: var(--emerald); }
+    .roi-result {
+      background: #070b12;
+      border: 1px solid rgba(52, 211, 153, 0.4);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+    .roi-big { font-family: var(--mono); font-size: 32px; font-weight: 800; color: var(--emerald); }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 22px;
+      margin-bottom: 48px;
+    }
+    .p-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+    }
+    .p-card.featured { border-color: var(--emerald); box-shadow: 0 12px 32px rgba(16, 185, 129, 0.14); }
+    .p-title { font-size: 18px; font-weight: 700; }
+    .p-price { font-family: var(--mono); font-size: 34px; font-weight: 800; margin: 12px 0 6px; }
+    .p-price span { font-size: 14px; color: var(--muted); font-weight: 400; }
+    .p-list { list-style: none; margin: 16px 0 24px; flex: 1; font-size: 14px; color: #cbd5e1; }
+    .p-list li { margin-bottom: 9px; }
+    .buy-btn {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14.5px;
+      padding: 13px 18px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #041f17;
+    }
+    .buy-btn.secondary {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+    }
+    footer {
+      text-align: center;
+      border-top: 1px solid var(--border);
+      padding-top: 26px;
+      font-size: 12.5px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <nav>
+      <a class="logo" href="https://github.com/ferrite-native/detox-ipc-eval"><span>@ferrite/</span>detox-ipc</a>
+      <div class="nav-links">
+        <a href="https://github.com/ferrite-native/detox-ipc-eval/actions/workflows/verify-binaries.yml">Live 3-OS CI Proof</a>
+        <a href="https://github.com/ferrite-native/detox-ipc-eval/tree/main/examples">Drop-In Examples</a>
+        <a href="https://github.com/ferrite-native/detox-ipc-eval/blob/main/SECURITY.md">Zero-Socket Security</a>
+        <a href="#pricing">Commercial Licensing</a>
+      </div>
+    </nav>
+
+    <section class="hero">
+      <div class="pill">ZERO NETWORK IMPORTS &bull; ZERO ELECTRON-REBUILD (N-API) &bull; WIN32-X64 / DARWIN-ARM64 / LINUX-X64</div>
+      <div style="margin-bottom:14px">
+        <a href="https://github.com/ferrite-native/detox-ipc-eval/actions/workflows/verify-binaries.yml" style="text-decoration:none">
+          <img src="https://github.com/ferrite-native/detox-ipc-eval/actions/workflows/verify-binaries.yml/badge.svg" alt="3-OS Benchmarks and Zero-Socket Binary Audit" style="vertical-align:middle;height:22px" />
+        </a>
+      </div>
+      <h1>Stop Electron IPC Freezes, SQLite Stalls &amp; Orphan Agents in 30 Seconds.</h1>
+      <p class="lead">Move <code>&lt;= 30 Hz</code> stream coalescing, crash-recoverable SQLite WAL CAS queues, and Git-worktree symbol scanning onto dedicated native Rust worker threads completely off Node's <code>libuv</code> event loop—with <strong>ABI-stable Node-API</strong> across Node 18–24+ &amp; Electron 28–45+.</p>
+
+      <div class="install-box">
+        <span id="cmd-txt">npm install github:ferrite-native/detox-ipc-eval &amp;&amp; npx detox-ipc-bench --preset all</span>
+        <button class="copy-btn" id="copy-btn">Copy</button>
+      </div>
+      <div class="eval-note">Or scan your own repo in 3s: <code>npx detox-ipc-bench --audit ./your-electron-app</code> &bull; Zero signup or telemetry</div>
+    </section>
+
+    <section class="bench-grid">
+      <div class="b-card">
+        <div class="b-tag">25 Git Worktrees + 5x 100 tok/s</div>
+        <div class="b-num">7.19 ms</div>
+        <div class="b-sub"><code>p99</code> down from <strong>2,059.1 ms</strong> synchronous Node blocking (<strong>286.2x faster</strong>)</div>
+      </div>
+      <div class="b-card">
+        <div class="b-tag">Multi-Code-Block Stream Bursts</div>
+        <div class="b-num">-93.8% IPC</div>
+        <div class="b-sub">Capped at <code>&lt;= 16 Hz</code> (<code>3 us p99</code> push) vs <code>10,656 Hz</code> uncoalesced stalls</div>
+      </div>
+      <div class="b-card">
+        <div class="b-tag">Off-Thread SQLite WAL Ledger</div>
+        <div class="b-num">0.24 ms</div>
+        <div class="b-sub"><code>p99</code> across 900 writes + 300 SHA-256 checks vs <strong>3,222 ms</strong> JS stalls</div>
+      </div>
+      <div class="b-card">
+        <div class="b-tag">100 Cancel-Race Seeds</div>
+        <div class="b-num">0 Orphans</div>
+        <div class="b-sub">Win32 JobObject + Unix PGID confinement &bull; <code>0</code> late post-cancel chunks</div>
+      </div>
+    </section>
+
+    <section class="roi-panel">
+      <div>
+        <h2>Build In-House vs. Drop-In Native Binary</h2>
+        <p style="color:var(--muted);font-size:14px">Building cross-platform N-API TSFN backpressure, SQLite WAL CAS recovery, and OS process-tree confinement takes 3–5 weeks of senior systems engineering time.</p>
+        <div class="roi-slider-row">
+          <label for="eng-weeks">Estimated In-House Engineering Weeks Saved: <strong id="lbl-weeks">3.5 weeks</strong></label>
+          <input type="range" id="eng-weeks" min="1" max="8" step="0.5" value="3.5" />
+        </div>
+      </div>
+      <div class="roi-result">
+        <div style="font-size:12px;color:var(--muted);text-transform:uppercase;font-family:var(--mono)">Net Sprint Cost Saved (Year 1)</div>
+        <div class="roi-big" id="lbl-savings">$13,350</div>
+        <div style="font-size:12.5px;color:#a7f3d0;margin-top:4px" id="lbl-payback">Pays for the $2,400/yr license in 3.8 days</div>
+      </div>
+    </section>
+
+    <section class="pricing-grid" id="pricing">
+      <div class="p-card featured">
+        <div class="p-title">Commercial Binary License (Annual)</div>
+        <div class="p-price">$2,400 <span>/ year</span></div>
+        <ul class="p-list">
+          <li>&#10003; Unlimited end-user desktop / CLI / IDE seats for 1 commercial product</li>
+          <li>&#10003; Prebuilt stripped <code>.node</code> binaries (<code>win32-x64</code>, <code>darwin-arm64</code>, <code>linux-x64</code>)</li>
+          <li>&#10003; Zero <code>electron-rebuild</code> — ABI-stable N-API across Electron 28–45+ &amp; Node 18–24+</li>
+          <li>&#10003; Pure offline Ed25519 <code>FDX1</code> production key + instant <code>ferrite-detox-dist</code> access</li>
+        </ul>
+        <a class="buy-btn" id="buy-annual" href="https://buy.polar.sh/polar_cl_EIikq24FSbR1e7NslfWVysSp3Vumbxqz4Nhhe1ppuCA">License Commercial Annual ($2,400/yr) &rarr;</a>
+      </div>
+
+      <div class="p-card">
+        <div class="p-title">Enterprise Perpetual v1 Binary License</div>
+        <div class="p-price">$9,500 <span>one-time</span></div>
+        <ul class="p-list">
+          <li>&#10003; Perpetual commercial license across all <code>v1.x</code> releases — zero renewals</li>
+          <li>&#10003; Covers internal &amp; commercial applications within your organization</li>
+          <li>&#10003; Perpetual <code>exp: "perpetual"</code> offline Ed25519 <code>FDX1</code> key (air-gap verified)</li>
+          <li>&#10003; Optional Enterprise Business-Continuity Source Escrow addendum</li>
+        </ul>
+        <a class="buy-btn secondary" id="buy-perp" href="https://buy.polar.sh/polar_cl_hNW53xyNiyL3q3RgZqbJl9tblZgaexprss73J4BcRou">Secure Enterprise Perpetual ($9,500) &rarr;</a>
+      </div>
+    </section>
+
+    <footer>
+      Ferrite Native &bull; <a style="color:var(--cyan)" href="https://github.com/ferrite-native/detox-ipc-eval">github.com/ferrite-native/detox-ipc-eval</a> &bull; Zero Telemetry Native Runtime
+    </footer>
+  </div>
+
+  <script>
+    // Preserve ?ref=<lead_id> attribution automatically onto Polar checkout links
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('ref');
+    if (ref) {
+      for (const id of ['buy-annual', 'buy-perp']) {
+        const el = document.getElementById(id);
+        if (el) el.href = el.href + (el.href.includes('?') ? '&' : '?') + 'ref=' + encodeURIComponent(ref);
+      }
+    }
+
+    document.getElementById('copy-btn').onclick = async () => {
+      const txt = document.getElementById('cmd-txt').textContent;
+      try { await navigator.clipboard.writeText(txt); } catch {}
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => (btn.textContent = 'Copy'), 1800);
+    };
+
+    const slider = document.getElementById('eng-weeks');
+    function updateRoi() {
+      const wks = Number(slider.value);
+      const engCost = Math.round(wks * 4500);
+      const net = Math.max(0, engCost - 2400);
+      const days = ((2400 / engCost) * wks * 5).toFixed(1);
+      document.getElementById('lbl-weeks').textContent = wks + ' weeks';
+      document.getElementById('lbl-savings').textContent = '$' + net.toLocaleString('en-US');
+      document.getElementById('lbl-payback').textContent = 'Pays for the $2,400/yr license in ' + days + ' engineering days';
+    }
+    slider.oninput = updateRoi;
+    updateRoi();
+  </script>
+</body>
+</html>
