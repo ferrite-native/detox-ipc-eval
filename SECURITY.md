@@ -1,0 +1,65 @@
+# Security, Provenance & ABI Continuity Policy — `@ferrite/detox-ipc`
+
+Ferrite Native designs native Rust systems libraries for security-sensitive developer IDEs, enterprise Electron applications, and air-gapped workstations. Because commercial native addons run in-process inside Node.js and Electron, **every public release binary is continuously audited in public GitHub Actions CI across Windows, macOS ARM64, and Linux**.
+
+---
+
+## 1. Zero-Network / Zero-Telemetry Guarantee (Publicly Verifiable)
+
+`@ferrite/detox-ipc` contains **zero networking code**, **zero HTTP/WebSocket clients**, **zero DNS resolvers**, and **zero telemetry beacons**.
+
+### How to Verify Locally (Without Trusting Documentation)
+Any security reviewer can inspect the OS dynamic import table of our `.node` binaries in 5 seconds (and inspect our live GitHub Actions logs in [`.github/workflows/verify-binaries.yml`](https://github.com/ferrite-native/detox-ipc-eval/actions)):
+
+- **Linux (`linux-x64-gnu`):**
+  ```bash
+  nm -D detox-ipc.linux-x64-gnu.node | grep -Ei 'socket|connect|getaddrinfo|curl|ssl'
+  # Expected: 0 matches (only libc, libpthread, libdl, libm, and napi_* symbols)
+  ```
+- **macOS (`darwin-arm64`):**
+  ```bash
+  otool -L detox-ipc.darwin-arm64.node
+  nm -gU detox-ipc.darwin-arm64.node
+  # Expected: links only /usr/lib/libSystem.B.dylib + dynamic_lookup for Node-API
+  ```
+- **Windows (`win32-x64-msvc`):**
+  ```powershell
+  dumpbin /DEPENDENTS detox-ipc.win32-x64-msvc.node
+  # Expected: KERNEL32.dll, NTDLL.dll, BCRYPTPRIMITIVES.dll, VCRUNTIME140.dll — ZERO WS2_32.dll, WINHTTP.dll, or WININET.dll
+  ```
+
+---
+
+## 2. Pure Offline Cryptographic Licensing (`FDX1`)
+
+Commercial binary unlock keys (`FDX1.<claims_b64url>.<ed25519_sig_b64url>`) are verified in-memory in `< 50 us` against a compiled-in 32-byte Ed25519 public key:
+- **Zero license servers:** Your application will never stall, fail open, or fail closed due to an external outage or corporate firewall rule.
+- **Air-Gap Ready:** Fully operational inside classified, VPC-isolated, and offline enterprise workstations.
+
+---
+
+## 3. Zero `electron-rebuild` — Forward-Compatible Node-API (N-API) C-ABI
+
+Unlike legacy V8/NAN native modules (`better-sqlite3`, `node-pty`) that break with `NODE_MODULE_VERSION` mismatches on every Electron upgrade and force end-developers to install Python + Visual Studio C++ Build Tools:
+- `@ferrite/detox-ipc` targets stable **Node-API (N-API C-ABI)** with embedded SQLite (`rusqlite` bundled C amalgamation compiled directly into the Rust binary).
+- **One single prebuilt binary** runs unmodified across **Node.js 18, 20, 22, and 24+** and **Electron 28 through Electron 45+** with **zero `electron-rebuild` steps**.
+
+---
+
+## 4. Subprocess & Memory Safety
+
+- **Rust Memory Safety:** Implemented in Rust (`2021` edition) with stripped release binaries (`0` PDB paths, `0` debug symbol leaks) and published `SHA256SUMS.txt` digests on every GitHub Release.
+- **Zero Orphan Processes:** Out-of-process worker mode confines child trees via kernel-enforced **Win32 Job Objects (`JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`)** on Windows and **PGID process groups** on macOS/Linux—verified across 100 randomized cancellation seeds on every CI run.
+
+---
+
+## 5. Enterprise Continuity & Source-Code Escrow Option
+
+- **Perpetual Binary Rights:** The `$9,500` **Enterprise Perpetual v1 License** grants permanent, non-expiring (`exp: "perpetual"`) commercial rights across all `v1.x` binaries with zero recurring fees.
+- **Enterprise Source Escrow:** Organizations purchasing the Enterprise Perpetual license that require business-continuity source escrow (releasing buildable Rust workspace source in the event Ferrite Native ever discontinues maintenance for >90 days) may request our standard escrow addendum post-checkout.
+
+---
+
+## 6. Vulnerability Reporting
+
+To report a security issue or request security review artifacts (`SHA256SUMS.txt` verification, SBOM crate list, or escrow addendum), open a security advisory on [`github.com/ferrite-native/detox-ipc-eval/security`](https://github.com/ferrite-native/detox-ipc-eval/security) or reply directly to your Ferrite Native engineering contact.

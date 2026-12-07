@@ -1,0 +1,47 @@
+{
+  "name": "@ferrite/detox-ipc",
+  "version": "0.1.6",
+  "description": "Zero-jank native Rust N-API IPC coalescer (<=30Hz), off-thread SQLite WAL CAS queue, and bounded workspace graph runtime for Electron & Node.js (zero electron-rebuild).",
+  "license": "SEE LICENSE IN LICENSE-COMMERCIAL.md",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "bin": {
+    "detox-ipc-bench": "./bench/repro-suite.mjs"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "*.node",
+    "bench/repro-suite.mjs",
+    "bench/audit-repo.mjs",
+    "bench/test-zero-idle-ticker.mjs",
+    "bench/LATEST-RECEIPT.md",
+    "examples/*.mjs",
+    "LICENSE-COMMERCIAL.md",
+    "ROI-AND-SECURITY.md",
+    "SECURITY.md",
+    "SHA256SUMS.txt",
+    "README.md"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "os": [
+    "win32",
+    "darwin",
+    "linux"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ],
+  "scripts": {
+    "bench": "node bench/repro-suite.mjs --preset all",
+    "test:idle": "node bench/test-zero-idle-ticker.mjs",
+    "audit": "node bench/repro-suite.mjs --audit .",
+    "bench:opencode": "node bench/repro-suite.mjs --preset opencode-68417",
+    "bench:openbot": "node bench/repro-suite.mjs --preset openbot-23031",
+    "bench:openmausbot": "node bench/repro-suite.mjs --preset openmausbot",
+    "bench:cancel": "node bench/repro-suite.mjs --preset cancel-race-100"
+  }
+}
