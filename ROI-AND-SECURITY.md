@@ -46,3 +46,11 @@ Drop-in integration templates included in [`examples/`](./examples):
 - **Turnkey 2-Week Rust Transplant + Perpetual License (`$19,500` fixed-fee):** Done-For-You PR integration into your Electron main process, before/after `p99` & idle-wakeup receipt on your repository, 3-OS CI wiring, and Enterprise Perpetual v1 `FDX1` license -> [Reserve Turnkey Transplant](https://ferrite-native.github.io/detox-ipc-eval/transplant.html)
 
 See [`LICENSE-COMMERCIAL.md`](./LICENSE-COMMERCIAL.md) for standard commercial binary EULA terms.
+
+---
+
+## Direct Engineering & Enterprise Procurement Contact
+
+- **Email (Architecture Questions, 15-Line Adapter Patch, or Enterprise PO / Invoice):** [`alezworks.dev@gmail.com`](mailto:alezworks.dev@gmail.com?subject=%5BDetox-IPC%20Inbound%5D%20Engineering%20%2F%20Enterprise%20Inquiry)
+- **Public Technical Q&A:** [`github.com/ferrite-native/detox-ipc-eval/discussions`](https://github.com/ferrite-native/detox-ipc-eval/discussions)
+- **Private Security Review:** [`github.com/ferrite-native/detox-ipc-eval/security/advisories/new`](https://github.com/ferrite-native/detox-ipc-eval/security/advisories/new)
