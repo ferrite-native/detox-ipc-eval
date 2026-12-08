@@ -103,3 +103,13 @@ All license verification uses pure offline Ed25519 (`FDX1` compact tokens) with 
 - **Turnkey 2-Week Rust Transplant + Perpetual License (`$19,500` fixed-fee):** Done-For-You PR integration into your Electron main process, before/after `p99` & `0 Hz` idle-wakeup audit receipt on your repository, 3-OS CI wiring, and Enterprise Perpetual v1 `FDX1` license -> [https://ferrite-native.github.io/detox-ipc-eval/transplant.html](https://ferrite-native.github.io/detox-ipc-eval/transplant.html)
 
 See [LICENSE-COMMERCIAL.md](./LICENSE-COMMERCIAL.md) for full commercial binary EULA terms.
+
+---
+
+## Direct Engineering & Enterprise Contact
+
+Have an Electron / VS Code `ExtensionHost` architecture question, want a tailored 15-line integration patch, or need a corporate PO / invoice / source-escrow addendum?
+
+- **Direct Engineering & Procurement Email:** [`alezworks.dev@gmail.com`](mailto:alezworks.dev@gmail.com?subject=%5BDetox-IPC%20Inbound%5D%20Engineering%20%2F%20Licensing%20Inquiry) *(zero sales calls required)*
+- **Public Technical Q&A:** [GitHub Discussions](https://github.com/ferrite-native/detox-ipc-eval/discussions)
+- **Private Security Advisory:** [GitHub Security](https://github.com/ferrite-native/detox-ipc-eval/security/advisories/new)
