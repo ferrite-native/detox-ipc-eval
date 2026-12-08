@@ -134,7 +134,15 @@
 
       <div class="btn-row">
         <a class="btn" id="kickoff-btn" href="https://buy.polar.sh/polar_cl_hNW53xyNiyL3q3RgZqbJl9tblZgaexprss73J4BcRou?ref=transplant-kickoff">Reserve Sprint Slot ($9,500 License &amp; Kickoff Deposit) &rarr;</a>
-        <a class="btn alt" href="https://github.com/ferrite-native/detox-ipc-eval/discussions">Request Single $19,500 PO / Security Review &rarr;</a>
+        <a class="btn alt" href="mailto:alezworks.dev@gmail.com?subject=%5BDetox-IPC%20Transplant%20PO%5D%20Single%20%2419%2C500%20PO%20%2F%20SOW%20Request&amp;body=Hi%20Ferrite%20Native%2C%0A%0ACompany%20%2F%20Repository%3A%20%0ATarget%20Electron%20or%20VS%20Code%20stack%3A%20%0APreferred%20kickoff%20window%20or%20PO%20requirements%3A%20%0A">Email for Single $19,500 PO / SOW &rarr;</a>
+      </div>
+
+      <div style="margin-top:16px;padding-top:14px;border-top:1px solid rgba(167,139,250,0.22);display:flex;flex-wrap:wrap;align-items:center;gap:12px;font-size:13px;color:var(--muted)">
+        <span>Direct Engineering &amp; Procurement Desk: <code style="color:#a7f3d0">alezworks.dev@gmail.com</code></span>
+        <button type="button" id="copy-po-email" style="background:#172133;color:#e6edf3;border:1px solid #2b3a55;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer">Copy Email</button>
+        <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=alezworks.dev%40gmail.com&amp;su=%5BDetox-IPC%20Transplant%20PO%5D%20%2419%2C500%20Turnkey%20Transplant%20Inquiry" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:none">Open in Gmail Web &nearr;</a>
+        <span>&bull;</span>
+        <a href="https://github.com/ferrite-native/detox-ipc-eval/discussions" style="color:#cbd5e1;text-decoration:none">GitHub Discussions &nearr;</a>
       </div>
     </div>
   </div>
@@ -145,6 +153,14 @@
     if (ref) {
       const btn = document.getElementById('kickoff-btn');
       if (btn) btn.href = 'https://buy.polar.sh/polar_cl_hNW53xyNiyL3q3RgZqbJl9tblZgaexprss73J4BcRou?ref=' + encodeURIComponent(ref + '-transplant');
+    }
+    const copyPoBtn = document.getElementById('copy-po-email');
+    if (copyPoBtn) {
+      copyPoBtn.onclick = async () => {
+        try { await navigator.clipboard.writeText('alezworks.dev@gmail.com'); } catch {}
+        copyPoBtn.textContent = 'Copied!';
+        setTimeout(() => (copyPoBtn.textContent = 'Copy Email'), 1800);
+      };
     }
   </script>
 </body>
