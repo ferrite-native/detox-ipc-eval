@@ -60,6 +60,8 @@ Unlike legacy V8/NAN native modules (`better-sqlite3`, `node-pty`) that break wi
 
 ---
 
-## 6. Vulnerability Reporting
+## 6. Vulnerability Reporting & Enterprise Security Contact
 
-To report a security issue or request security review artifacts (`SHA256SUMS.txt` verification, SBOM crate list, or escrow addendum), open a security advisory on [`github.com/ferrite-native/detox-ipc-eval/security`](https://github.com/ferrite-native/detox-ipc-eval/security) or reply directly to your Ferrite Native engineering contact.
+To report a security issue or request enterprise security review artifacts (`SHA256SUMS.txt` verification, SBOM crate list, W-8BEN/vendor onboarding, or source-escrow addendum):
+- **Direct Engineering & Security Email:** [`alezworks.dev@gmail.com`](mailto:alezworks.dev@gmail.com?subject=%5BDetox-IPC%20Security%5D%20Security%20Review%20%2F%20Advisory)
+- **Encrypted GitHub Security Advisory:** [`github.com/ferrite-native/detox-ipc-eval/security/advisories/new`](https://github.com/ferrite-native/detox-ipc-eval/security/advisories/new)
