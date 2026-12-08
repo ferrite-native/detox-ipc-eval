@@ -190,6 +190,7 @@
         <a href="https://github.com/ferrite-native/detox-ipc-eval/tree/main/examples">Drop-In Examples</a>
         <a href="https://github.com/ferrite-native/detox-ipc-eval/blob/main/SECURITY.md">Zero-Socket Security</a>
         <a href="#pricing">Commercial Licensing</a>
+        <a href="#contact">Contact / PO</a>
       </div>
     </nav>
 
@@ -328,8 +329,29 @@
       </div>
     </section>
 
+    <section class="roi-panel" id="contact" style="margin-top:26px;grid-template-columns:1fr">
+      <div>
+        <div class="b-tag" style="margin-bottom:6px">DIRECT ENGINEERING &amp; ENTERPRISE PROCUREMENT DESK (NO SALES CALLS REQUIRED)</div>
+        <h2 style="margin-bottom:8px">Questions, Custom 15-Line Repo Patch, or Vendor PO / Invoice?</h2>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:14px">Speak directly with the systems engineers who built <code>@ferrite/detox-ipc</code>. Request a tailored 15-line Electron / VS Code <code>ExtensionHost</code> adapter, vendor security artifacts (<code>SHA256SUMS.txt</code>, SBOM, source-escrow addendum), or a net-15 enterprise invoice:</p>
+
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#070a10;border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px">
+          <span style="font-family:var(--mono);font-size:13.5px;color:var(--emerald)" id="contact-email-txt">alezworks.dev@gmail.com</span>
+          <button type="button" class="copy-btn" id="copy-email-btn" style="padding:6px 12px;font-size:12px">Copy Email</button>
+          <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=alezworks.dev%40gmail.com&amp;su=%5BDetox-IPC%20Inbound%5D%20Engineering%20%2F%20Licensing%20Inquiry" target="_blank" rel="noopener" style="font-family:var(--mono);font-size:12px;color:var(--cyan);text-decoration:none;border:1px solid rgba(56,189,248,0.35);padding:6px 11px;border-radius:7px">Open in Gmail Web &nearr;</a>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:10px">
+          <a class="buy-btn secondary" style="width:auto;margin-top:0;padding:10px 15px;font-size:13px" href="mailto:alezworks.dev@gmail.com?subject=%5BDetox-IPC%20Inbound%5D%2015-Line%20Adapter%20%2F%20Architecture%20Question&amp;body=Hi%20Ferrite%20Native%20Engineering%2C%0A%0AOur%20desktop%20%2F%20IDE%20stack%20(Electron%20or%20VS%20Code%20ExtensionHost)%3A%20%0APrimary%20bottleneck%20(IPC%20stream%20Hz%2C%20SQLite%20locks%2C%20worktree%20scans%2C%20or%20child%20PIDs)%3A%20%0A">Ask Engineering / Request 15-Line Patch &rarr;</a>
+          <a class="buy-btn secondary" style="width:auto;margin-top:0;padding:10px 15px;font-size:13px;border-color:rgba(167,139,250,0.45);color:#ddd6fe" href="mailto:alezworks.dev@gmail.com?subject=%5BDetox-IPC%20Enterprise%20PO%5D%20Invoice%20%2F%20Security%20Review%20%2F%20Transplant&amp;body=Hi%20Ferrite%20Native%2C%0A%0ACompany%3A%20%0ATier%20(%242%2C400%2Fyr%20Annual%2C%20%249%2C500%20Perpetual%2C%20or%20%2419%2C500%20Turnkey%20Transplant)%3A%20%0APO%20%2F%20Security%20review%20notes%3A%20%0A">Request Enterprise Invoice / PO &rarr;</a>
+          <a class="buy-btn secondary" style="width:auto;margin-top:0;padding:10px 15px;font-size:13px" href="https://github.com/ferrite-native/detox-ipc-eval/discussions">Public Q&amp;A (GitHub Discussions) &nearr;</a>
+          <a class="buy-btn secondary" style="width:auto;margin-top:0;padding:10px 15px;font-size:13px" href="https://github.com/ferrite-native/detox-ipc-eval/security/advisories/new">Private Security Advisory &nearr;</a>
+        </div>
+      </div>
+    </section>
+
     <footer>
-      Ferrite Native &bull; <a style="color:var(--cyan)" href="https://github.com/ferrite-native/detox-ipc-eval">github.com/ferrite-native/detox-ipc-eval</a> &bull; Zero Telemetry Native Runtime
+      Ferrite Native &bull; <a style="color:var(--cyan)" href="mailto:alezworks.dev@gmail.com">alezworks.dev@gmail.com</a> &bull; <a style="color:var(--cyan)" href="https://github.com/ferrite-native/detox-ipc-eval">github.com/ferrite-native/detox-ipc-eval</a> &bull; Zero Telemetry Native Runtime
     </footer>
   </div>
 
@@ -351,6 +373,15 @@
       btn.textContent = 'Copied!';
       setTimeout(() => (btn.textContent = 'Copy'), 1800);
     };
+
+    const copyEmailBtn = document.getElementById('copy-email-btn');
+    if (copyEmailBtn) {
+      copyEmailBtn.onclick = async () => {
+        try { await navigator.clipboard.writeText('alezworks.dev@gmail.com'); } catch {}
+        copyEmailBtn.textContent = 'Copied!';
+        setTimeout(() => (copyEmailBtn.textContent = 'Copy Email'), 1800);
+      };
+    }
 
     const slider = document.getElementById('eng-weeks');
     function updateRoi() {
