@@ -27,16 +27,16 @@ Repository: [https://github.com/ferrite-native/detox-ipc-eval](https://github.co
 
 ---
 
-## Measured Bug-Reproduction & Latency Receipts
+## Measured Apples-to-Apples Main-Thread Jank & Latency Receipts
 
-Captured via `node bench/repro-suite.mjs --preset all` during a verified quiet CPU window (`11.8%` host load on Node `v22.22.3`):
+Captured via `node bench/repro-suite.mjs --preset all` during a verified quiet CPU window (`3.3%` host load on Node `v22.22.3`, with an active `5 ms` `setInterval` event-loop lag probe and undiluted per-operation distributions — see [`bench/LATEST-RECEIPT.md`](./bench/LATEST-RECEIPT.md)):
 
-| Preset | Target Bottleneck | Legacy Node/JS Stall | `@ferrite/detox-ipc` `p50` | `@ferrite/detox-ipc` `p95` | `@ferrite/detox-ipc` `p99` | Invariant Proof |
-| :--- | :--- | ---: | ---: | ---: | ---: | :--- |
-| `opencode-68417` | 25 linked git worktrees + 5x `100 tok/s` streams + WAL queue | `2329.2 ms` | `0.007 ms` (`7 us`) | `0.922 ms` (`922 us`) | **`6.488 ms`** (`6488 us`) | `359x` faster, `25/25` worktrees |
-| `openbot-23031` | 4 concurrent multi-code-block stream bursts (`1040` chunks) | `33.7 ms` (`7715 Hz`) | `0 ms` (`0 us`) | `0.004 ms` (`4 us`) | **`0.009 ms`** (`9 us`) | `16 Hz` (`<=30 Hz`), `93.8%` IPC cut |
-| `openmausbot` | 900 persistent session events + 300 watchdog routine checks | `2369.7 ms` total | `0.062 ms` (`62 us`) | `0.184 ms` (`184 us`) | **`0.422 ms`** (`422 us`) | `300/300` SHA-256 `O(delta)` verified |
-| `cancel-race-100` | 100 randomized stream + worker subprocess cancel seeds | Race-prone late chunks | `0` late chunks | `0` orphan PIDs | **`0.006 ms`** (`6 us`) | `100/100` post-cancel pushes rejected |
+| Preset | Target Bottleneck | Legacy Main-Thread Total Block | Detox Main-Thread Total Block | Event-Loop Lag `p99` (Legacy -> Detox) | Undiluted Per-Op Latency | Invariant Proof |
+| :--- | :--- | ---: | ---: | ---: | :--- | :--- |
+| `opencode-68417` | 25 linked Git worktrees (cold + 10 waves) + 5x `100 tok/s` + WAL | `2018 ms` (`220.38 ms` max wave stall) | **`9.82 ms`** (`205.5x` less) | `205.51 ms` -> **`0.94 ms`** | `76.09 ms` cold 25-wt / **`9.11 ms`** wave `p99` | `25/25` worktrees, `5/5` lossless streams |
+| `openbot-23031` | 4 concurrent multi-code-block bursts (`1280` fenced chunks) | `81.78 ms` (`1280` raw flushes) | **`8.56 ms`** (`9.6x` less) | `8.2 ms` -> **`0.56 ms`** | **`1 us`** `p50` / **`28 us`** `p99` push (vs `324 us`) | `32` frames (`8 Hz <= 30 Hz`), **`97.5%`** IPC cut |
+| `openmausbot` | 900 persistent session events + 300 SHA-256 routine checks | `2380 ms` | **`11.12 ms`** (`214x` less) | `72.38 ms` -> **`0.71 ms`** | **`0.123 ms`** `p50` / **`0.563 ms`** `p99` WAL append | `300/300` SHA-256 `O(delta)` verified |
+| `cancel-race-100` | 100 randomized stream + worker subprocess cancel seeds | Race-prone / zombie PIDs | **`0` late chunks / `0` orphan PIDs** | Deterministic atomic gate | **`1 us`** `p50` / **`4.032 ms`** `p99` cancel | `100/100` post-cancel pushes rejected |
 
 ---
 

@@ -19,7 +19,7 @@
 | :--- | :--- | :--- |
 | **Engineering Time** | **3–5 Senior Systems Engineer Weeks** (`libuv` TSFN coalescing, SQLite WAL `BEGIN IMMEDIATE` CAS, Windows Job Objects + Unix PGIDs, 3-OS CI cross-compilation) | **< 30 Minutes** (`npm install` + 12-line `DetoxRuntime.init` adapter) |
 | **Direct Engineering Cost** | **`$12,000 – $22,000`** in initial sprint opportunity cost + ongoing Electron/Node ABI maintenance | **`$2,400 / yr`** Annual • **`$9,500`** Self-Serve Perpetual • **`$19,500`** Turnkey 2-Week DFY Transplant |
-| **Measured Latency Impact** | Uncoalesced `webContents.send` / main-process `better-sqlite3` stalls (`24 ms – 2,059 ms` UI freezes) | **`3 us – 7.19 ms` `p99`** off `libuv` (`<= 30 Hz` renderer backpressure cap, `93.8%` IPC reduction) |
+| **Measured Main-Thread Impact** | Uncoalesced `webContents.send` / main-process `better-sqlite3` & worktree stalls (`220 ms` single-wave freezes, `205.5 ms` event-loop lag `p99`, `2,018–2,380 ms` cumulative `libuv` blocking) | **`0.56 – 0.94 ms` event-loop lag `p99`** (`205x–214x` less main-thread blocking, `<= 30 Hz` renderer backpressure cap, `97.5%` IPC reduction, `0.56 ms` off-thread WAL append `p99`) |
 
 ---
 

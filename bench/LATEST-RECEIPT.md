@@ -1,21 +1,27 @@
-# `@ferrite/detox-ipc` — Measured Benchmark & Bug-Reproduction Receipt
+# `@ferrite/detox-ipc` — Apples-to-Apples Main-Thread Jank & Latency Receipt
 
-- **Timestamp (UTC):** `2026-12-07T09:30:56.326Z`
+- **Timestamp (UTC):** `2026-12-09T15:50:54.559Z`
 - **Platform / Runtime:** `win32-x64` | Node `v22.22.3` | Logical Cores: `32`
-- **Quiet-CPU Gate:** `PASS` (System CPU `11.8%`, waited `1815 ms`)
+- **Quiet-CPU Gate:** `PASS` (System CPU `3.3%`, waited `1823 ms`)
 
-## Summary Comparison Table
+## 1. Main-Thread Synchronous Blocking & Event-Loop Lag (5 ms Probe)
 
-| Preset | Target Issue / Workload | Legacy Baseline Stall | `@ferrite/detox-ipc` `p50` | `@ferrite/detox-ipc` `p95` | `@ferrite/detox-ipc` `p99` | Renderer Max Hz | Gate |
+| Preset | Workload | Legacy Main-Thread Total Block | Detox Main-Thread Total Block | Legacy Max Single-Turn Stall | Detox Max Single-Turn Stall | Event-Loop Lag `p99` (Legacy -> Detox) | Gate |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | :---: |
-| `opencode-68417` | `anomalyco/opencode#68417` (25 worktrees + 5x 100 tok/s) | `2329.2 ms` | `0.007 ms` (`7 us`) | `0.922 ms` (`922 us`) | **`6.488 ms`** (`6488 us`) | `22 Hz` | **PASS** |
-| `openbot-23031` | `nightly-labs/openbot#23031` (4x multi-code-block bursts) | `33.7 ms` (`7715 Hz`) | `0.000 ms` (`0 us`) | `0.004 ms` (`4 us`) | **`0.009 ms`** (`9 us`) | `16 Hz` | **PASS** |
-| `openmausbot` | `milind-soni/OpenMausBot` (900 events + 300 routine checks) | `2369.7 ms` total (`11.72 ms`/tick) | `0.062 ms` (`62 us`) | `0.184 ms` (`184 us`) | **`0.422 ms`** (`422 us`) | `N/A (WAL)` | **PASS** |
-| `cancel-race-100` | 100-Seed Stream + Worker Cancellation Fuzz | Race-prone late chunks | `0` late chunks | `0` orphan PIDs | **`0.006 ms`** (`6 us`) | `100/100 rejected` | **PASS** |
+| `opencode-68417` | 25 Git worktrees (cold + 10 waves) + 5x 100 tok/s + WAL | `2018.0 ms` | **`9.82 ms`** (`205.5x` less) | `220.38 ms` | **`2.043 ms`** | `205.5 ms` -> **`0.94 ms`** | **PASS** |
+| `openbot-23031` | 4x multi-code-block bursts (`1280` chunks) | `81.78 ms` | **`8.56 ms`** (`9.6x` less) | `8.07 ms` | **`0.210 ms`** | `8.20 ms` -> **`0.56 ms`** | **PASS** |
+| `openmausbot` | 900 state events + 300 SHA-256 routine checks | `2380.0 ms` | **`11.12 ms`** (`214x` less) | `14.69 ms` | **`0.298 ms`** | `72.4 ms` -> **`0.71 ms`** | **PASS** |
+| `cancel-race-100` | 100-seed stream + out-of-process worker cancellation fuzz | Race-prone / zombie PIDs | `0` late chunks / `0` orphan PIDs | N/A | **`4.032 ms`** (`4032 us` cancel `p99`) | `100/100` post-cancel pushes rejected | **PASS** |
 
-## Structured Invariant Proofs
+## 2. Undiluted Per-Operation Latency Breakdown (Cold Start + Incremental + Stream + WAL)
 
-- **Worktree & Stream Isolation (`opencode-68417`):** Verified `25/25` linked git worktrees off-thread with `359x` tail-latency improvement and `5/5` lossless concurrent streams.
-- **Renderer Backpressure Valve (`openbot-23031`):** Compressed `1040` raw fenced-code chunks into `64` batches (`93.8%` IPC traffic reduction), capping UI updates at `16 Hz` (`<= 30 Hz`) with `4/4` byte-exact transcripts.
-- **Hash-Chained WAL Routine Ledger (`openmausbot`):** Verified `300` incremental SHA-256 routine checks off `libuv` (`chainValid: true`).
-- **Deterministic Cancellation (`cancel-race-100`):** `0` late chunks after `cancelStream()`, `0` orphan child processes across `100` randomized seeds.
+- **`opencode-68417` Worktree Graph & Concurrency Breakdown:**
+  - **Cold 25-Worktree Hydration (Off-Thread Parallel Wall Time):** `76.09 ms` total across all 25 worktrees (`75.69 ms` per-worktree `p99`), while main-thread dispatch blocked `libuv` for `<= 2.043 ms`.
+  - **Incremental 25-Worktree Wave (1 Dirty File / Wave, Off-Thread Wall Time):** `7.16 ms` `p50` / `9.11 ms` `p99` for all 25 worktrees vs `220.38 ms` synchronous Legacy main-thread wave freeze.
+  - **Isolated Stream & WAL Operations:** `pushStreamDelta` `1 us` `p50` / `33 us` `p99`; SQLite WAL task op `0.162 ms` `p50` / `5.683 ms` `p99`; `25/25` linked worktrees & `5/5` lossless streams.
+- **`openbot-23031` Stream Coalescing & Push Latency Breakdown:**
+  - **IPC Dispatch Compression:** `1280` raw main-to-renderer dispatches (`3913 Hz` peak sync rate) -> **`32` coalesced frame batches** (`97.5%` fewer IPC serializations, capped at `8 Hz <= 30 Hz`, `4/4` byte-exact transcripts).
+  - **Per-Chunk Call Cost:** Legacy `324 us` `p99` (`0.324 ms`) vs `@ferrite/detox-ipc` `pushStreamDelta` **`1 us` `p50` / `28 us` `p99`**.
+- **`openmausbot` Off-Thread SQLite WAL & Hash-Chained Ledger Breakdown:**
+  - **Per-Operation Off-Thread Wall Time:** `appendLedgerEvent` `0.123 ms` `p50` / `0.563 ms` `p99`; `querySessionRoutine` (`O(delta)` SHA-256 verification) `0.083 ms` `p50` / `0.379 ms` `p99` vs Legacy synchronous checkpoint `11.2 ms` `p99` blocking `libuv` (`300/300` checks valid).
+- **`cancel-race-100` Cancellation & Process-Tree Hygiene:** `0` late chunks after `cancelStream()`, `0` orphan child PIDs across `100` randomized seeds (`cancelStream` call `1 us` `p50` / `4032 us` `p99`).

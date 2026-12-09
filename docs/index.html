@@ -214,18 +214,18 @@
     <section class="bench-grid">
       <div class="b-card">
         <div class="b-tag">25 Git Worktrees + 5x 100 tok/s</div>
-        <div class="b-num">7.19 ms</div>
-        <div class="b-sub"><code>p99</code> down from <strong>2,059.1 ms</strong> synchronous Node blocking (<strong>286.2x faster</strong>)</div>
+        <div class="b-num">0.94 ms</div>
+        <div class="b-sub">Event-loop lag <code>p99</code> vs <strong>205.5 ms</strong> legacy freeze (<strong>205.5x less</strong> main-thread block; <code>9.11 ms</code> 25-wt wave <code>p99</code>)</div>
       </div>
       <div class="b-card">
         <div class="b-tag">Multi-Code-Block Stream Bursts</div>
-        <div class="b-num">-93.8% IPC</div>
-        <div class="b-sub">Capped at <code>&lt;= 16 Hz</code> (<code>3 us p99</code> push) vs <code>10,656 Hz</code> uncoalesced stalls</div>
+        <div class="b-num">-97.5% IPC</div>
+        <div class="b-sub"><code>1,280</code> raw flushes &rarr; <code>32</code> frames (<code>&lt;= 30 Hz</code>, <code>28 us</code> push <code>p99</code>, <strong>9.6x less</strong> main-thread CPU)</div>
       </div>
       <div class="b-card">
         <div class="b-tag">Off-Thread SQLite WAL Ledger</div>
-        <div class="b-num">0.24 ms</div>
-        <div class="b-sub"><code>p99</code> across 900 writes + 300 SHA-256 checks vs <strong>3,222 ms</strong> JS stalls</div>
+        <div class="b-num">0.56 ms</div>
+        <div class="b-sub">WAL append <code>p99</code> &amp; <code>0.71 ms</code> loop lag <code>p99</code> (<strong>11.1 ms</strong> vs <strong>2,380 ms</strong> main-thread block, <strong>214x less</strong>)</div>
       </div>
       <div class="b-card">
         <div class="b-tag">100 Cancel-Race Seeds</div>
