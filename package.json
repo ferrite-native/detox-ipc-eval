@@ -1,6 +1,6 @@
 {
   "name": "@ferrite/detox-ipc",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Zero-jank native Rust N-API IPC coalescer (<=30Hz), off-thread SQLite WAL CAS queue, and bounded workspace graph runtime for Electron & Node.js (zero electron-rebuild).",
   "license": "SEE LICENSE IN LICENSE-COMMERCIAL.md",
   "main": "index.js",
