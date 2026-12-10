@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ferrite Native — Live Browser Electron &amp; VS Code Jank Scanner (100% Local)</title>
+  <meta name="description" content="Scan any Electron main-process or VS Code ExtensionHost .ts/.js file locally in your browser for uncoalesced IPC floods, synchronous SQLite stalls, and orphan child-process spawns. Zero bytes uploaded." />
+  <link rel="stylesheet" href="./site.css" />
+</head>
+<body>
+  <div class="wrap">
+    <nav class="site-nav">
+      <a class="brand-link" href="./index.html" data-keep-ref>
+        <span class="brand-mark">FN</span>
+        <span class="brand-text">Ferrite <span>Native</span></span>
+        <span class="brand-sub">/ Live Jank Scanner</span>
+      </a>
+      <div class="nav-links">
+        <a href="./index.html" data-keep-ref>Overview</a>
+        <a class="active" href="./audit.html" data-keep-ref>Live Jank Scanner</a>
+        <a href="./guides.html" data-keep-ref>Guides</a>
+        <a href="./transplant.html" data-keep-ref>2-Week Transplant</a>
+        <a href="./index.html#pricing" data-keep-ref>Pricing</a>
+        <a class="portal-pill" href="./portal.html" data-keep-ref>Customer Portal &rarr;</a>
+      </div>
+    </nav>
+
+    <div class="pill cyan">100% CLIENT-SIDE IN-BROWSER STATIC ANALYZER &bull; ZERO BYTES LEAVE YOUR MACHINE</div>
+    <h1>Instant Electron &amp; VS Code Main-Thread Jank Scanner</h1>
+    <p class="lead" style="margin-bottom:24px">Paste or drag-and-drop any Electron main-process or VS Code <code>ExtensionHost</code> file (<code>.ts</code>, <code>.js</code>, <code>.mjs</code>) to detect uncoalesced IPC stream floods, synchronous SQLite/FS event-loop locks, high-frequency timers, and unconfined child-process spawns—or scan an entire repo locally via our MIT CLI: <code>npx github:ferrite-native/electron-jank-audit .</code></p>
+
+    <div class="card" style="margin-bottom:24px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+        <div class="tag-label">LOAD REALISTIC HOTSPOT PRESET OR DROP YOUR OWN FILE(S)</div>
+        <div style="display:flex;flex-wrap:wrap;gap:8px">
+          <button type="button" class="tab-btn active" data-sample="electron">Sample 1: Electron LLM Stream + SQLite</button>
+          <button type="button" class="tab-btn" data-sample="vscode">Sample 2: VS Code ExtensionHost Webview + LSP</button>
+          <button type="button" class="tab-btn" data-sample="worktree">Sample 3: Multi-Worktree Sync Git Scan</button>
+          <label class="tab-btn" style="color:var(--emerald);border-color:rgba(52,211,153,0.45);cursor:pointer">
+            Upload Local .ts/.js File(s)
+            <input type="file" id="file-picker" accept=".ts,.tsx,.js,.mjs,.cjs" multiple style="display:none" />
+          </label>
+        </div>
+      </div>
+
+      <div id="drop-zone" style="border:1px dashed var(--border-bright);border-radius:10px;padding:10px;background:#060a11;margin-bottom:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-family:var(--mono);font-size:12px;color:var(--muted)">
+          <span id="active-file-label">src/main/agent-session-bridge.ts</span>
+          <span>Runs 100% locally in browser memory (0 network calls)</span>
+        </div>
+        <textarea id="source-input" class="textarea-mono" rows="13" spellcheck="false" placeholder="Paste your Electron main.ts or VS Code extension.ts file here, or drag & drop files onto this box..."></textarea>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center">
+        <button type="button" class="btn btn-emerald" id="btn-run-scan">Scan Main-Thread Hotspots &amp; Generate Rust Fix &rarr;</button>
+        <span id="scan-timing" style="font-family:var(--mono);font-size:12.5px;color:var(--muted)"></span>
+      </div>
+    </div>
+
+    <!-- Results Section -->
+    <div id="results-area" style="display:none">
+      <div class="bench-grid" style="margin-bottom:24px">
+        <div class="card">
+          <div class="tag-label">HOTSPOTS FLAGGED</div>
+          <div class="b-num" id="res-total" style="color:var(--amber)">0</div>
+          <div class="b-sub" id="res-breakdown">0 critical &bull; 0 high</div>
+        </div>
+        <div class="card">
+          <div class="tag-label">ESTIMATED MAIN-THREAD STALL RISK</div>
+          <div class="b-num" id="res-stall" style="color:var(--rose)">High</div>
+          <div class="b-sub" id="res-stall-sub">Uncoalesced IPC + sync I/O on libuv</div>
+        </div>
+        <div class="card">
+          <div class="tag-label">EXPECTED WITH @FERRITE/DETOX-IPC</div>
+          <div class="b-num">&lt; 1.0 ms</div>
+          <div class="b-sub"><code>&lt;= 30 Hz</code> frame batching &bull; <code>0.56 ms</code> WAL <code>p99</code> &bull; <code>0</code> orphan PIDs</div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:24px">
+        <div class="tag-label" style="margin-bottom:10px">LINE-BY-LINE FINDINGS</div>
+        <div id="findings-list" style="display:flex;flex-direction:column;gap:10px"></div>
+      </div>
+
+      <div class="panel-grad" style="margin-bottom:32px">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+          <div>
+            <div class="tag-label" style="margin-bottom:3px">AUTO-GENERATED DROP-IN REMEDIATION PATCH</div>
+            <h2 style="font-size:20px;margin-bottom:0">Tailored <code>@ferrite/detox-ipc</code> Replacement Pattern</h2>
+          </div>
+          <button type="button" class="copy-btn" id="copy-patch-btn">Copy Drop-In Patch</button>
+        </div>
+        <div class="code-window">
+          <pre class="code-body" id="generated-patch"></pre>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:16px">
+          <a class="btn btn-emerald" href="./index.html#pricing" data-keep-ref>Benchmark Free 15-Min Eval or License Production &rarr;</a>
+          <a class="btn btn-violet" href="./transplant.html" data-keep-ref>Want Us to Wire the PRs? Turnkey 2-Week Transplant ($19,500)</a>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Ferrite Native &bull; <a href="mailto:alec@ferritenative.com">alec@ferritenative.com</a> &bull; <a href="./index.html">Overview</a> &bull; <a href="./portal.html">Customer Portal</a> &bull; <a href="https://github.com/ferrite-native/electron-jank-audit">MIT CLI Repo</a>
+    </footer>
+  </div>
+
+  <script>
+    const SAMPLES = {
+      electron: {
+        name: 'src/main/agent-session-bridge.ts',
+        code: `import { BrowserWindow, ipcMain } from 'electron';
+import Database from 'better-sqlite3';
+import { spawn } from 'node:child_process';
+
+const db = new Database('./sessions.db');
+
+export function attachAgentStream(win: BrowserWindow, sessionId: string, tokenStream: AsyncIterable<string>) {
+  // Spawn local MCP / ripgrep helper without OS process-tree confinement
+  const child = spawn('node', ['./mcp-worker.js', sessionId]);
+
+  setInterval(() => {
+    win.webContents.send('agent:heartbeat', Date.now());
+  }, 10);
+
+  (async () => {
+    for await (const delta of tokenStream) {
+      // Synchronous SQLite write + structured-clone IPC flush on every single token chunk!
+      db.prepare('INSERT INTO turns (session_id, delta) VALUES (?, ?)').run(sessionId, delta);
+      win.webContents.send('agent:token-delta', { sessionId, delta });
+    }
+  })();
+}`
+      },
+      vscode: {
+        name: 'src/extension/chatWebviewProvider.ts',
+        code: `import * as vscode from 'vscode';
+import * as fs from 'node:fs';
+import { execSync, spawn } from 'node:child_process';
+
+export class ChatWebviewProvider {
+  constructor(private readonly panel: vscode.WebviewPanel) {}
+
+  async handleAgentBurst(worktreePath: string, chunks: AsyncIterable<string>) {
+    // Blocks shared VS Code ExtensionHost event loop across ALL installed extensions
+    const gitStatus = execSync('git status --porcelain', { cwd: worktreePath, encoding: 'utf8' });
+    const cacheRaw = fs.readFileSync(worktreePath + '/.agent-index.json', 'utf8');
+
+    const lsp = spawn('snyk-ls', ['--stdio']);
+    for await (const chunk of chunks) {
+      await this.panel.webview.postMessage({ type: 'streamDelta', chunk, gitStatus, len: cacheRaw.length });
+    }
+  }
+}`
+      },
+      worktree: {
+        name: 'src/main/worktree-orchestrator.ts',
+        code: `import * as fs from 'node:fs';
+import * as path from 'node:path';
+import { spawnSync } from 'node:child_process';
+
+export function indexAllWorktreesSync(worktreeRoots: string[]) {
+  const results = [];
+  for (const root of worktreeRoots) {
+    const head = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' });
+    const entries = fs.readdirSync(root, { withFileTypes: true });
+    for (const entry of entries) {
+      if (entry.isFile()) {
+        const stat = fs.statSync(path.join(root, entry.name));
+        results.push({ root, name: entry.name, size: stat.size, sha: head.stdout.trim() });
+      }
+    }
+  }
+  return results;
+}`
+      }
+    };
+
+    const RULES = [
+      {
+        id: 'IPC_FLOOD',
+        severity: 'CRITICAL',
+        cat: 'ipc',
+        regex: /\b(webContents\.send|ipcRenderer\.(?:send|invoke)|webview\.postMessage)\s*\(/,
+        title: 'Uncoalesced Main-Thread / ExtensionHost IPC Dispatch',
+        impact: 'Structured-clone serialization on every token chunk saturates Chromium Mojo / ExtensionHost pipes at 100-500+ Hz, starving UI frame rendering.',
+        fix: 'Route deltas into detox.pushStreamDelta(streamId, chunk, 34) to coalesce bursts off-thread to <= 30 Hz (-97.5% IPC dispatches, 28 us push p99).'
+      },
+      {
+        id: 'SYNC_SQLITE',
+        severity: 'CRITICAL',
+        cat: 'sqlite',
+        regex: /\b(better-sqlite3|new\s+Database\s*\(|\.prepare\s*\([^)]*\)\s*\.\s*(?:run|get|all)\s*\(|pragma\s*\(\s*['"]wal_checkpoint)/,
+        title: 'Synchronous Main-Thread SQLite Execution / WAL Lock',
+        impact: 'Synchronous SQLite B-tree writes and WAL checkpoints block Node libuv directly during fsync contention (20-250+ ms UI stalls & SQLITE_BUSY).',
+        fix: 'Offload session/state persistence to await detox.appendLedgerEvent(sessionId, payloadJson) (0.56 ms off-thread WAL p99, 0.71 ms loop lag p99).'
+      },
+      {
+        id: 'SYNC_PROC',
+        severity: 'CRITICAL',
+        cat: 'worktree',
+        regex: /\b(execSync|spawnSync|execFileSync)\s*\(/,
+        title: 'Synchronous Subprocess Freeze on Event Loop',
+        impact: 'Freezes the entire Electron main process or shared VS Code ExtensionHost for 30-400+ ms per subprocess invocation.',
+        fix: 'Use await detox.queryWorkspaceGraph(roots) for parallel Rust worktree indexing or detox.spawnConfinedTask(...) off-thread.'
+      },
+      {
+        id: 'SYNC_FS',
+        severity: 'HIGH',
+        cat: 'worktree',
+        regex: /\bfs\.(readFileSync|writeFileSync|readdirSync|statSync|lstatSync|realpathSync|mkdirSync)\s*\(/,
+        title: 'Synchronous Filesystem Syscall on Main Event Loop',
+        impact: 'Sequential synchronous VFS syscalls across workspaces/worktrees accumulate into 150-220+ ms single-turn UI freezes (especially on Windows NTFS / macOS Spotlight).',
+        fix: 'Batch workspace tree walks onto parallel Rust worker threads via await detox.queryWorkspaceGraph(worktreeRoots) (0.94 ms event-loop lag p99).'
+      },
+      {
+        id: 'ORPHAN_SPAWN',
+        severity: 'HIGH',
+        cat: 'spawn',
+        regex: /\b(spawn|fork|exec|execFile)\s*\(/,
+        title: 'Unconfined Child Process Tree (Orphan Grandchild PID Hazard)',
+        impact: 'Standard child.kill() on Windows & Unix leaves grandchild MCP/LSP/ripgrep processes alive holding file locks and ports after task cancellation.',
+        fix: 'Wrap subagents in detox.spawnConfinedTask(...) for OS-level process-tree confinement (0 orphan PIDs across 100/100 cancel-race seeds).'
+      },
+      {
+        id: 'FAST_TIMER',
+        severity: 'MEDIUM',
+        cat: 'ipc',
+        regex: /\bsetInterval\s*\([^,]+,\s*([1-9]|[1-4][0-9])\s*\)/,
+        title: 'High-Frequency Polling Timer (< 50 ms Idle Wakeup Tax)',
+        impact: 'Continuous sub-50 ms timers prevent CPU C-state sleep and show up immediately in macOS powermetrics / Windows ETW idle audits.',
+        fix: 'DetoxRuntime sleeps at 0 wakeups/sec (0.00% idle CPU) whenever 0 streams have pending deltas.'
+      }
+    ];
+
+    function runAudit(filename, text) {
+      const t0 = performance.now();
+      const lines = text.split(/\r?\n/);
+      const findings = [];
+      const cats = new Set();
+
+      lines.forEach((rawLine, idx) => {
+        const trimmed = rawLine.trim();
+        if (!trimmed || trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('import ')) return;
+        for (const rule of RULES) {
+          if (rule.regex.test(rawLine)) {
+            if (rule.id === 'ORPHAN_SPAWN' && /\b(execSync|spawnSync|execFileSync|spawnConfinedTask)\b/.test(rawLine)) continue;
+            cats.add(rule.cat);
+            findings.push({
+              file: filename,
+              line: idx + 1,
+              code: trimmed.slice(0, 140),
+              ...rule
+            });
+          }
+        }
+      });
+
+      const elapsedMs = (performance.now() - t0).toFixed(2);
+      document.getElementById('scan-timing').textContent = `Scanned ${lines.length} lines locally in ${elapsedMs} ms`;
+      document.getElementById('results-area').style.display = 'block';
+
+      const crit = findings.filter((f) => f.severity === 'CRITICAL').length;
+      const high = findings.filter((f) => f.severity === 'HIGH').length;
+      const med  = findings.filter((f) => f.severity === 'MEDIUM').length;
+
+      document.getElementById('res-total').textContent = String(findings.length);
+      document.getElementById('res-breakdown').textContent = `${crit} critical \u2022 ${high} high \u2022 ${med} medium`;
+
+      const stallEl = document.getElementById('res-stall');
+      const stallSub = document.getElementById('res-stall-sub');
+      if (crit >= 2 || findings.length >= 4) {
+        stallEl.textContent = 'Severe (150-250ms+)';
+        stallEl.style.color = 'var(--rose)';
+        stallSub.textContent = 'Compounding main-thread blocking under concurrent agent bursts';
+      } else if (findings.length > 0) {
+        stallEl.textContent = 'Moderate (25-120ms)';
+        stallEl.style.color = 'var(--amber)';
+        stallSub.textContent = 'Noticeable UI / editor input jitter during burst turns';
+      } else {
+        stallEl.textContent = 'Clean';
+        stallEl.style.color = 'var(--emerald)';
+        stallSub.textContent = '0 static main-thread hotspots detected in this snippet';
+      }
+
+      const listEl = document.getElementById('findings-list');
+      listEl.innerHTML = '';
+      if (findings.length === 0) {
+        listEl.innerHTML = '<div class="status-banner ok">No static IPC, SQLite, or child-process main-thread hotspots detected in this snippet. To scan your entire repository recursively, run <code>npx github:ferrite-native/electron-jank-audit .</code></div>';
+      } else {
+        findings.forEach((f) => {
+          const badgeColor = f.severity === 'CRITICAL' ? '#fb7185' : (f.severity === 'HIGH' ? '#fbbf24' : '#38bdf8');
+          const item = document.createElement('div');
+          item.style.cssText = 'background:#070b13;border:1px solid var(--border);border-radius:9px;padding:13px 15px';
+          item.innerHTML =
+            `<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:5px;font-family:var(--mono);font-size:12px">` +
+              `<span style="color:${badgeColor};font-weight:700">[${f.severity}] ${f.title}</span>` +
+              `<span style="color:var(--cyan)">${escapeHtml(f.file)}:${f.line}</span>` +
+            `</div>` +
+            `<div style="font-family:var(--mono);font-size:12px;color:#e2e8f0;background:#0c1320;padding:6px 9px;border-radius:6px;margin-bottom:7px;overflow-x:auto">${escapeHtml(f.code)}</div>` +
+            `<div style="font-size:13px;color:var(--muted);margin-bottom:4px">${escapeHtml(f.impact)}</div>` +
+            `<div style="font-size:13px;color:#a7f3d0"><strong>Rust Fix:</strong> ${escapeHtml(f.fix)}</div>`;
+          listEl.appendChild(item);
+        });
+      }
+
+      // Build tailored drop-in patch
+      const patchParts = [
+        `// Drop-in @ferrite/detox-ipc remediation for ${filename}`,
+        `// Install 15-min evaluation: npm install github:ferrite-native/detox-ipc-eval`,
+        `import { DetoxRuntime } from '@ferrite/detox-ipc';`,
+        ``,
+        `const detox = new DetoxRuntime({`,
+        `  dbPath: './detox-session-wal.db',`,
+        `  licenseKey: process.env.FERRITE_DETOX_LICENSE_KEY, // Omit during 15-min trial`,
+        `});`
+      ];
+      if (cats.has('ipc') || cats.size === 0) {
+        patchParts.push(
+          ``,
+          `// 1. Coalesce high-rate stream deltas off-thread to <= 30 Hz (0.00% idle CPU when parked)`,
+          `detox.onCoalescedBatch((frame) => {`,
+          `  // Replace raw webContents.send / webview.postMessage inside token loops:`,
+          `  dispatchFrameToRenderer(frame);`,
+          `});`,
+          `export const pushChunk = (streamId: string, chunk: string) => detox.pushStreamDelta(streamId, chunk, 34);`
+        );
+      }
+      if (cats.has('sqlite')) {
+        patchParts.push(
+          ``,
+          `// 2. Off-thread crash-recoverable SQLite WAL queue (0.56 ms p99, zero SQLITE_BUSY freezes)`,
+          `export const persistTurn = (sessionId: string, json: string) => detox.appendLedgerEvent(sessionId, json);`
+        );
+      }
+      if (cats.has('worktree')) {
+        patchParts.push(
+          ``,
+          `// 3. Parallel Rust worker-thread worktree & workspace indexing (0.94 ms main-loop lag p99)`,
+          `export const scanWorktrees = (roots: string[]) => detox.queryWorkspaceGraph(roots);`
+        );
+      }
+      if (cats.has('spawn')) {
+        patchParts.push(
+          ``,
+          `// 4. OS-level subprocess tree confinement (0 orphan grandchild PIDs on cancel)`,
+          `export const spawnAgent = (command: string, args: string[], cwd: string) =>`,
+          `  detox.spawnConfinedTask({ command, args, cwd });`
+        );
+      }
+      document.getElementById('generated-patch').textContent = patchParts.join('\n');
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    let currentFileName = SAMPLES.electron.name;
+    const inputEl = document.getElementById('source-input');
+
+    function loadSample(key) {
+      currentFileName = SAMPLES[key].name;
+      document.getElementById('active-file-label').textContent = currentFileName;
+      inputEl.value = SAMPLES[key].code;
+      document.querySelectorAll('[data-sample]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.sample === key);
+      });
+      runAudit(currentFileName, inputEl.value);
+    }
+
+    document.querySelectorAll('[data-sample]').forEach((b) => {
+      b.onclick = () => loadSample(b.dataset.sample);
+    });
+
+    document.getElementById('btn-run-scan').onclick = () => {
+      runAudit(currentFileName, inputEl.value);
+    };
+
+    async function handleFiles(fileList) {
+      if (!fileList || fileList.length === 0) return;
+      const chunks = [];
+      const names = [];
+      for (const f of Array.from(fileList)) {
+        const txt = await f.text();
+        names.push(f.name);
+        chunks.push(`// === FILE: ${f.name} ===\n${txt}`);
+      }
+      currentFileName = names.length === 1 ? names[0] : `${names.length} files (${names.slice(0, 2).join(', ')})`;
+      document.getElementById('active-file-label').textContent = currentFileName;
+      inputEl.value = chunks.join('\n\n');
+      document.querySelectorAll('[data-sample]').forEach((b) => b.classList.remove('active'));
+      runAudit(currentFileName, inputEl.value);
+    }
+
+    document.getElementById('file-picker').onchange = (e) => handleFiles(e.target.files);
+    const dz = document.getElementById('drop-zone');
+    dz.ondragover = (e) => { e.preventDefault(); dz.style.borderColor = 'var(--emerald)'; };
+    dz.ondragleave = () => { dz.style.borderColor = 'var(--border-bright)'; };
+    dz.ondrop = (e) => {
+      e.preventDefault();
+      dz.style.borderColor = 'var(--border-bright)';
+      handleFiles(e.dataTransfer.files);
+    };
+
+    document.getElementById('copy-patch-btn').onclick = async () => {
+      const txt = document.getElementById('generated-patch').textContent;
+      try { await navigator.clipboard.writeText(txt); } catch {}
+      const btn = document.getElementById('copy-patch-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => (btn.textContent = 'Copy Drop-In Patch'), 1600);
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('ref');
+    if (ref) {
+      document.querySelectorAll('[data-keep-ref]').forEach((a) => {
+        const h = a.getAttribute('href');
+        if (h) a.setAttribute('href', h + (h.includes('?') ? '&' : '?') + 'ref=' + encodeURIComponent(ref));
+      });
+    }
+
+    loadSample('electron');
+  </script>
+</body>
+</html>

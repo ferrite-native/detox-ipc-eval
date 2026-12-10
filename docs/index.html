@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ferrite Native — @ferrite/detox-ipc Native Rust Runtime for Electron &amp; VS Code</title>
+  <meta name="description" content="Eliminate Electron renderer freezes, VS Code ExtensionHost stalls, SQLITE_BUSY locks, and orphan child processes in 30 seconds. Prebuilt zero-network Rust N-API binaries for Windows, macOS ARM64, and Linux x64." />
+  <link rel="stylesheet" href="./site.css" />
+</head>
+<body>
+  <div class="wrap">
+    <nav class="site-nav">
+      <a class="brand-link" href="./index.html">
+        <span class="brand-mark">FN</span>
+        <span class="brand-text">Ferrite <span>Native</span></span>
+        <span class="brand-sub">/ @ferrite/detox-ipc v0.1.8</span>
+      </a>
+      <div class="nav-links">
+        <a class="active" href="./index.html">Overview</a>
+        <a href="./audit.html" data-keep-ref>Live Jank Scanner</a>
+        <a href="./guides.html" data-keep-ref>Guides</a>
+        <a href="./transplant.html" data-keep-ref>2-Week Transplant</a>
+        <a href="#pricing">Pricing</a>
+        <a class="portal-pill" href="./portal.html" data-keep-ref>Customer Portal &rarr;</a>
+      </div>
+    </nav>
+
+    <section style="text-align:center;max-width:870px;margin:0 auto 44px">
+      <div class="pill">ZERO NETWORK IMPORTS &bull; ZERO ELECTRON-REBUILD (ABI-STABLE N-API) &bull; WIN32-X64 / DARWIN-ARM64 / LINUX-X64</div>
+      <div style="margin-bottom:14px">
+        <a href="https://github.com/ferrite-native/detox-ipc-eval/actions/workflows/verify-binaries.yml" style="text-decoration:none">
+          <img src="https://github.com/ferrite-native/detox-ipc-eval/actions/workflows/verify-binaries.yml/badge.svg" alt="3-OS Benchmarks and Zero-Socket Binary Audit" style="vertical-align:middle;height:22px" />
+        </a>
+      </div>
+      <h1>Stop Electron UI Freezes, SQLite Stalls &amp; Orphan Agents in 30 Seconds.</h1>
+      <p class="lead" style="margin:0 auto 26px">Move <code>&lt;= 30 Hz</code> stream coalescing, crash-recoverable SQLite WAL queues, and Git-worktree indexing onto dedicated native Rust worker threads completely off Node's <code>libuv</code> event loop—across Node 18–24+ &amp; Electron 28–45+.</p>
+
+      <div style="display:inline-flex;flex-wrap:wrap;align-items:center;gap:12px;background:#080d16;border:1px solid var(--border-bright);padding:12px 16px;border-radius:10px;font-family:var(--mono);font-size:13.2px;color:#bae6fd;margin-bottom:14px">
+        <span id="cmd-txt">npm install github:ferrite-native/detox-ipc-eval &amp;&amp; npx detox-ipc-bench --preset all</span>
+        <button class="copy-btn" id="copy-btn" type="button">Copy</button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px">
+        <a class="btn btn-cyan" href="./audit.html" data-keep-ref>Run Browser Jank Scanner (Paste Any .ts/.js File) &rarr;</a>
+        <a class="btn btn-ghost" href="./portal.html" data-keep-ref>Existing Customers: Billing, Dist Releases &amp; SHA-256 Verifier</a>
+      </div>
+    </section>
+
+    <section class="bench-grid">
+      <div class="card">
+        <div class="tag-label">25 Git Worktrees + 5x 100 tok/s</div>
+        <div class="b-num">0.94 ms</div>
+        <div class="b-sub">Event-loop lag <code>p99</code> vs <strong>205.5 ms</strong> legacy freeze (<strong>205.5x less</strong> main-thread block; <code>9.11 ms</code> 25-worktree wave <code>p99</code>)</div>
+      </div>
+      <div class="card">
+        <div class="tag-label">Multi-Code-Block Stream Bursts</div>
+        <div class="b-num">-97.5% IPC</div>
+        <div class="b-sub"><code>1,280</code> raw flushes &rarr; <code>32</code> coalesced frames (<code>&lt;= 30 Hz</code>, <code>28 us</code> push <code>p99</code>, <strong>0.00%</strong> idle CPU when parked)</div>
+      </div>
+      <div class="card">
+        <div class="tag-label">Off-Thread SQLite WAL Ledger</div>
+        <div class="b-num">0.56 ms</div>
+        <div class="b-sub">WAL append <code>p99</code> &amp; <code>0.71 ms</code> loop lag <code>p99</code> (<strong>11.1 ms</strong> vs <strong>2,380 ms</strong> main-thread block, <strong>214x less</strong>)</div>
+      </div>
+      <div class="card">
+        <div class="tag-label">100 Cancel-Race Seeds</div>
+        <div class="b-num">0 Orphans</div>
+        <div class="b-sub">OS-level process-tree confinement &bull; <code>0</code> late post-cancel chunks across <code>100/100</code> seeds</div>
+      </div>
+    </section>
+
+    <!-- Interactive Drop-In Integration Playground -->
+    <section class="panel-grad" style="margin-bottom:40px">
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:16px">
+        <div>
+          <div class="tag-label" style="margin-bottom:4px">15-LINE DROP-IN ADAPTERS &bull; ZERO NATIVE RECOMPILATION</div>
+          <h2>Plug Into Your Existing Desktop or IDE Runtime</h2>
+        </div>
+        <a href="https://github.com/ferrite-native/detox-ipc-eval/tree/main/examples" style="font-family:var(--mono);font-size:12.5px;color:var(--cyan);text-decoration:none">View Full GitHub Examples &nearr;</a>
+      </div>
+
+      <div class="tab-bar" id="adapter-tabs">
+        <button type="button" class="tab-btn active" data-tab="electron">Electron Main Process (30 Hz IPC)</button>
+        <button type="button" class="tab-btn" data-tab="vscode">VS Code ExtensionHost (Webview + Worktrees)</button>
+        <button type="button" class="tab-btn" data-tab="sqlite">Off-Thread SQLite WAL Ledger</button>
+        <button type="button" class="tab-btn" data-tab="spawn">Zero-Orphan Agent Process Tree</button>
+      </div>
+
+      <div class="code-window">
+        <div class="code-header">
+          <span id="code-filename">electron-main-stream.ts</span>
+          <button type="button" class="copy-btn" id="copy-snippet-btn" style="padding:4px 10px;font-size:11.5px">Copy Snippet</button>
+        </div>
+        <pre class="code-body" id="code-display"></pre>
+      </div>
+    </section>
+
+    <!-- ROI Calculator -->
+    <section class="panel-grad" style="margin-bottom:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:24px;align-items:center">
+      <div>
+        <div class="tag-label" style="margin-bottom:4px">ENGINEERING SPRINT ECONOMICS</div>
+        <h2>Build In-House vs. Drop-In Certified Binary</h2>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:14px">Building cross-platform N-API stream backpressure, crash-recoverable SQLite WAL queuing, zero-idle-CPU scheduling, and OS-level process confinement across Windows, macOS, and Linux takes 3–5 weeks of senior systems engineering.</p>
+        <label for="eng-weeks" style="display:block;font-family:var(--mono);font-size:12.5px;color:var(--text-soft);margin-bottom:6px">
+          Estimated In-House Systems Engineering Weeks Saved: <strong id="lbl-weeks" style="color:var(--emerald)">3.5 weeks</strong>
+        </label>
+        <input type="range" id="eng-weeks" min="1" max="8" step="0.5" value="3.5" style="width:100%;accent-color:var(--emerald)" />
+      </div>
+      <div style="background:#060a11;border:1px solid rgba(52,211,153,0.4);border-radius:12px;padding:22px;text-align:center">
+        <div style="font-size:11.5px;color:var(--muted);text-transform:uppercase;font-family:var(--mono)">Net Engineering Cost Saved (Year 1)</div>
+        <div id="lbl-savings" style="font-family:var(--mono);font-size:34px;font-weight:800;color:var(--emerald);margin:4px 0">$13,350</div>
+        <div id="lbl-payback" style="font-size:12.5px;color:#a7f3d0">Pays for the $2,400/yr license in 3.8 engineering days</div>
+      </div>
+    </section>
+
+    <!-- Trial vs Production Matrix -->
+    <section class="panel-grad" style="margin-bottom:40px">
+      <div class="tag-label" style="margin-bottom:6px">INSTANT AUTOMATED FULFILLMENT</div>
+      <h2 style="margin-bottom:8px">Public 15-Min Evaluation (<code>detox-ipc-eval</code>) vs. Licensed Production (<code>ferrite-detox-dist</code>)</h2>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:16px">The public evaluation binary enforces a <strong>15-minute (900s) or 10,000-batch</strong> per-process cap (<code>ERR_EVALUATION_LIMIT_REACHED</code>). Self-serve checkout immediately delivers your offline Ed25519 <code>FDX1</code> production key and unlocks private <strong><code>ferrite-native/ferrite-detox-dist</code></strong> release assets:</p>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:13.5px;text-align:left">
+          <thead>
+            <tr style="border-bottom:1px solid var(--border);color:var(--cyan);font-family:var(--mono);font-size:12px">
+              <th style="padding:10px">Deliverable</th>
+              <th style="padding:10px">Public Evaluation (<code>detox-ipc-eval</code>)</th>
+              <th style="padding:10px">Licensed Production (<code>ferrite-detox-dist</code>)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom:1px solid #182336">
+              <td style="padding:10px"><strong>Runtime Duration</strong></td>
+              <td style="padding:10px;color:var(--amber)">15 min / 10,000 batches cap</td>
+              <td style="padding:10px;color:var(--emerald)"><strong>Unlimited continuous production</strong> (offline <code>FDX1</code> Ed25519 key)</td>
+            </tr>
+            <tr style="border-bottom:1px solid #182336">
+              <td style="padding:10px"><strong>CI Release Preflight CLI</strong></td>
+              <td style="padding:10px;color:var(--muted)">&mdash;</td>
+              <td style="padding:10px"><code>npx detox-ipc-preflight</code> (key, expiry &amp; SHA-256 CI release gate)</td>
+            </tr>
+            <tr style="border-bottom:1px solid #182336">
+              <td style="padding:10px"><strong>Electron ASAR &amp; macOS Notarization Kit</strong></td>
+              <td style="padding:10px;color:var(--muted)">Minimal examples</td>
+              <td style="padding:10px"><code>production/electron-packaging/</code> (builder, forge, Vite, <code>entitlements.mac.plist</code>)</td>
+            </tr>
+            <tr>
+              <td style="padding:10px"><strong>Air-Gapped Tarballs &amp; Customer Portal</strong></td>
+              <td style="padding:10px;color:var(--muted)">&mdash;</td>
+              <td style="padding:10px">Pre-Stamped Zero-Token <code>ferrite-detox-ipc-0.1.8.tgz</code> + <a href="./portal.html" style="color:var(--cyan)">Customer Portal</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3 Pricing Tiers -->
+    <section class="pricing-grid" id="pricing">
+      <div class="p-card featured">
+        <div class="p-title">Commercial Binary License (Annual)</div>
+        <div class="p-price">$2,400 <span>/ year</span></div>
+        <ul class="p-list">
+          <li>&#10003; Unlimited end-user desktop / CLI / IDE seats for 1 commercial product</li>
+          <li>&#10003; Prebuilt stripped <code>.node</code> binaries (<code>win32-x64</code>, <code>darwin-arm64</code>, <code>linux-x64</code>)</li>
+          <li>&#10003; Zero <code>electron-rebuild</code> — ABI-stable N-API across Electron 28–45+ &amp; Node 18–24+</li>
+          <li>&#10003; Offline Ed25519 <code>FDX1</code> production key + instant <code>ferrite-detox-dist</code> access</li>
+        </ul>
+        <a class="btn btn-emerald" id="buy-annual" href="https://buy.polar.sh/polar_cl_EIikq24FSbR1e7NslfWVysSp3Vumbxqz4Nhhe1ppuCA">License Commercial Annual ($2,400/yr) &rarr;</a>
+      </div>
+
+      <div class="p-card">
+        <div class="p-title">Enterprise Perpetual v1 Binary License</div>
+        <div class="p-price">$9,500 <span>one-time</span></div>
+        <ul class="p-list">
+          <li>&#10003; Perpetual commercial license across all <code>v1.x</code> releases — zero renewals</li>
+          <li>&#10003; Covers internal &amp; commercial applications within your organization</li>
+          <li>&#10003; Non-expiring perpetual offline production key (<code>0.00%</code> idle CPU)</li>
+          <li>&#10003; Optional Enterprise Business-Continuity Source Escrow addendum</li>
+        </ul>
+        <a class="btn btn-cyan" id="buy-perp" href="https://buy.polar.sh/polar_cl_hNW53xyNiyL3q3RgZqbJl9tblZgaexprss73J4BcRou">Secure Self-Serve Perpetual ($9,500) &rarr;</a>
+      </div>
+
+      <div class="p-card" style="border-color:rgba(167,139,250,0.48)">
+        <div class="p-title">Turnkey 2-Week Rust Transplant + Perpetual</div>
+        <div class="p-price">$19,500 <span>fixed-fee</span></div>
+        <ul class="p-list">
+          <li>&#10003; Done-For-You PR integration into your Electron / VS Code main process</li>
+          <li>&#10003; Before/after <code>p99</code> latency, Hz &amp; idle-wakeup audit receipt on your repo</li>
+          <li>&#10003; Cross-platform 3-OS CI wiring (zero <code>electron-rebuild</code> across Electron 28–45+)</li>
+          <li>&#10003; Includes full <strong>$9,500 Enterprise Perpetual v1 Binary License</strong> &amp; key</li>
+        </ul>
+        <a class="btn btn-violet" id="buy-transplant" href="./transplant.html">Scope Turnkey Transplant ($19,500) &rarr;</a>
+      </div>
+    </section>
+
+    <!-- Contact / Procurement Desk -->
+    <section class="panel-grad" id="contact">
+      <div class="tag-label" style="margin-bottom:6px">DIRECT ENGINEERING &amp; ENTERPRISE PROCUREMENT DESK</div>
+      <h2 style="margin-bottom:8px">Questions, Custom 15-Line Repo Patch, or Vendor PO / Invoice?</h2>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:16px">Work directly with Alec Barker at Ferrite Native. Request a tailored 15-line Electron / VS Code <code>ExtensionHost</code> adapter, vendor security artifacts (<code>SHA256SUMS.txt</code>, SBOM, source-escrow addendum), or a net-15 enterprise invoice:</p>
+
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#060a11;border:1px solid var(--border-bright);border-radius:10px;padding:12px 14px;margin-bottom:14px">
+        <span style="font-family:var(--mono);font-size:13.8px;color:var(--emerald)" id="contact-email-txt">alec@ferritenative.com</span>
+        <button type="button" class="copy-btn" id="copy-email-btn" style="padding:6px 12px;font-size:12px">Copy Email</button>
+        <a href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=alec%40ferritenative.com&amp;su=%5BDetox-IPC%5D%20Engineering%20%2F%20Licensing%20Inquiry" target="_blank" rel="noopener" style="font-family:var(--mono);font-size:12px;color:var(--cyan);text-decoration:none;border:1px solid rgba(56,189,248,0.35);padding:6px 11px;border-radius:7px">Compose in Gmail Web &nearr;</a>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:10px">
+        <a class="btn btn-cyan" style="padding:10px 15px;font-size:13px" href="mailto:alec@ferritenative.com?subject=%5BDetox-IPC%5D%2015-Line%20Adapter%20%2F%20Architecture%20Question&amp;body=Hi%20Alec%2C%0A%0AOur%20desktop%20%2F%20IDE%20stack%20(Electron%20or%20VS%20Code%20ExtensionHost)%3A%20%0APrimary%20bottleneck%20(IPC%20stream%20Hz%2C%20SQLite%20locks%2C%20worktree%20scans%2C%20or%20child%20PIDs)%3A%20%0A">Ask Engineering / Request 15-Line Patch &rarr;</a>
+        <a class="btn btn-violet" style="padding:10px 15px;font-size:13px" href="mailto:alec@ferritenative.com?subject=%5BDetox-IPC%20Enterprise%20PO%5D%20Invoice%20%2F%20Security%20Review%20%2F%20Transplant&amp;body=Hi%20Alec%2C%0A%0ACompany%3A%20%0ATier%20(%242%2C400%2Fyr%20Annual%2C%20%249%2C500%20Perpetual%2C%20or%20%2419%2C500%20Turnkey%20Transplant)%3A%20%0APO%20%2F%20Security%20review%20notes%3A%20%0A">Request Enterprise Invoice / PO &rarr;</a>
+        <a class="btn btn-ghost" style="padding:10px 15px;font-size:13px" href="https://github.com/ferrite-native/detox-ipc-eval">Evaluation Repo (GitHub) &nearr;</a>
+        <a class="btn btn-ghost" style="padding:10px 15px;font-size:13px" href="https://github.com/ferrite-native/detox-ipc-eval/blob/main/SECURITY.md">Zero-Socket Security Audit &nearr;</a>
+      </div>
+    </section>
+
+    <footer>
+      Ferrite Native &bull; <a href="mailto:alec@ferritenative.com">alec@ferritenative.com</a> &bull; <a href="./audit.html">Live Jank Scanner</a> &bull; <a href="./portal.html">Customer Portal</a> &bull; <a href="https://github.com/ferrite-native/detox-ipc-eval">GitHub</a> &bull; Zero Cookies / Zero Telemetry
+    </footer>
+  </div>
+
+  <script>
+    const SNIPPETS = {
+      electron: {
+        file: 'electron-main-stream.ts',
+        code: `import { DetoxRuntime } from '@ferrite/detox-ipc';
+
+const detox = new DetoxRuntime({
+  dbPath: app.getPath('userData') + '/agent-ledger.db',
+  licenseKey: process.env.FERRITE_DETOX_LICENSE_KEY, // Omit for 15-min free eval
+});
+
+// Coalesce 1,000+ tok/s LLM/PTY chunks off-thread into <= 30 Hz frames (0.00% idle CPU when parked)
+detox.onCoalescedBatch((batch) => {
+  if (!mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('agent:stream-frame', batch);
+  }
+});
+
+export function onTokenChunk(streamId: string, chunk: string) {
+  detox.pushStreamDelta(streamId, chunk, /* minGapMs */ 34); // ~28 us p99, non-blocking
+}`
+      },
+      vscode: {
+        file: 'vscode-extension-host.ts',
+        code: `import * as vscode from 'vscode';
+import { DetoxRuntime } from '@ferrite/detox-ipc';
+
+export function activate(ctx: vscode.ExtensionContext) {
+  const detox = new DetoxRuntime({
+    dbPath: ctx.globalStorageUri.fsPath + '/workspace-state.db',
+    licenseKey: process.env.FERRITE_DETOX_LICENSE_KEY,
+  });
+
+  // Keep shared ExtensionHost loop responsive (<1 ms lag p99) during webview + worktree bursts
+  detox.onCoalescedBatch((frame) => webviewPanel?.webview.postMessage(frame));
+
+  ctx.subscriptions.push(
+    vscode.commands.registerCommand('agent.scanWorktrees', async (roots: string[]) => {
+      return await detox.queryWorkspaceGraph(roots); // Parallel Rust worker threads off libuv
+    }),
+    { dispose: () => detox.close() }
+  );
+}`
+      },
+      sqlite: {
+        file: 'off-thread-sqlite-wal.ts',
+        code: `import { DetoxRuntime } from '@ferrite/detox-ipc';
+
+const detox = new DetoxRuntime({
+  dbPath: './sessions-wal.sqlite3',
+  licenseKey: process.env.FERRITE_DETOX_LICENSE_KEY,
+});
+
+// Zero SQLITE_BUSY main-thread freezes: off-thread Rust WAL queue & integrity ledger
+export async function recordAgentTurn(sessionId: string, payloadJson: string) {
+  const receipt = await detox.appendLedgerEvent(sessionId, payloadJson);
+  // 0.56 ms p99 off-thread WAL append | 0.71 ms main event-loop lag p99
+  return receipt.headSha256;
+}`
+      },
+      spawn: {
+        file: 'confined-agent-process.ts',
+        code: `import { DetoxRuntime } from '@ferrite/detox-ipc';
+
+const detox = new DetoxRuntime({ dbPath: ':memory:' });
+
+// OS-level process-tree confinement across Windows, macOS, and Linux
+const handle = detox.spawnConfinedTask({
+  command: 'rg',
+  args: ['--json', 'ipcMain', './src'],
+  cwd: process.cwd(),
+});
+
+// Deterministic cancellation: 0 orphan grandchild PIDs & 0 late chunks across 100/100 race seeds
+export function cancelActiveSearch() {
+  detox.cancelTask(handle.taskId);
+}`
+      }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('ref');
+    if (ref) {
+      for (const id of ['buy-annual', 'buy-perp', 'buy-transplant']) {
+        const el = document.getElementById(id);
+        if (el) el.href = el.href + (el.href.includes('?') ? '&' : '?') + 'ref=' + encodeURIComponent(ref);
+      }
+      document.querySelectorAll('[data-keep-ref]').forEach((a) => {
+        const h = a.getAttribute('href');
+        if (h) a.setAttribute('href', h + (h.includes('?') ? '&' : '?') + 'ref=' + encodeURIComponent(ref));
+      });
+    }
+
+    let currentTab = 'electron';
+    function renderTab(key) {
+      currentTab = key;
+      document.getElementById('code-filename').textContent = SNIPPETS[key].file;
+      document.getElementById('code-display').textContent = SNIPPETS[key].code;
+      document.querySelectorAll('#adapter-tabs .tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.tab === key);
+      });
+    }
+    document.querySelectorAll('#adapter-tabs .tab-btn').forEach((b) => {
+      b.onclick = () => renderTab(b.dataset.tab);
+    });
+    renderTab('electron');
+
+    document.getElementById('copy-snippet-btn').onclick = async () => {
+      try { await navigator.clipboard.writeText(SNIPPETS[currentTab].code); } catch {}
+      const btn = document.getElementById('copy-snippet-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => (btn.textContent = 'Copy Snippet'), 1600);
+    };
+
+    document.getElementById('copy-btn').onclick = async () => {
+      const txt = document.getElementById('cmd-txt').textContent;
+      try { await navigator.clipboard.writeText(txt); } catch {}
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => (btn.textContent = 'Copy'), 1800);
+    };
+
+    document.getElementById('copy-email-btn').onclick = async () => {
+      try { await navigator.clipboard.writeText('alec@ferritenative.com'); } catch {}
+      const btn = document.getElementById('copy-email-btn');
+      btn.textContent = 'Copied!';
+      setTimeout(() => (btn.textContent = 'Copy Email'), 1800);
+    };
+
+    const slider = document.getElementById('eng-weeks');
+    function updateRoi() {
+      const wks = Number(slider.value);
+      const engCost = Math.round(wks * 4500);
+      const net = Math.max(0, engCost - 2400);
+      const days = ((2400 / engCost) * wks * 5).toFixed(1);
+      document.getElementById('lbl-weeks').textContent = wks + ' weeks';
+      document.getElementById('lbl-savings').textContent = '$' + net.toLocaleString('en-US');
+      document.getElementById('lbl-payback').textContent = 'Pays for the $2,400/yr license in ' + days + ' engineering days';
+    }
+    slider.oninput = updateRoi;
+    updateRoi();
+  </script>
+</body>
+</html>

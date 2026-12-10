@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Electron &amp; VS Code Performance Guides — Fixing webContents.send Freezes, ExtensionHost Lag &amp; SQLITE_BUSY | Ferrite Native</title>
+  <meta name="description" content="Production engineering reference for eliminating Electron webContents.send UI freezes, VS Code ExtensionHost webview.postMessage lag, better-sqlite3 SQLITE_BUSY stalls, and orphan child processes without electron-rebuild." />
+  <link rel="canonical" href="https://ferritenative.com/guides.html" />
+  <link rel="stylesheet" href="./site.css" />
+</head>
+<body>
+  <div class="wrap">
+    <nav class="site-nav">
+      <a class="brand-link" href="./index.html" data-keep-ref>
+        <span class="brand-mark">FN</span>
+        <span class="brand-text">Ferrite <span>Native</span></span>
+        <span class="brand-sub">/ Architecture Guides</span>
+      </a>
+      <div class="nav-links">
+        <a href="./index.html" data-keep-ref>Overview</a>
+        <a href="./audit.html" data-keep-ref>Live Jank Scanner</a>
+        <a class="active" href="./guides.html" data-keep-ref>Guides</a>
+        <a href="./transplant.html" data-keep-ref>2-Week Transplant</a>
+        <a class="portal-pill" href="./portal.html" data-keep-ref>Customer Portal &rarr;</a>
+      </div>
+    </nav>
+
+    <div class="pill cyan">DESKTOP &amp; IDE SYSTEMS ENGINEERING REFERENCE</div>
+    <h1>Diagnosing &amp; Fixing Electron and VS Code Main-Thread Freezes</h1>
+    <p class="lead" style="margin-bottom:32px">Four compounding Node.js <code>libuv</code> bottlenecks account for over 90% of input lag, dropped 60/120 FPS frames, and hung background helpers in AI desktop apps and VS Code extensions.</p>
+
+    <article class="card" id="ipc-stream-freezes" style="margin-bottom:22px">
+      <div class="tag-label" style="margin-bottom:6px">BOTTLENECK 1 &bull; CHROMIUM MOJO &amp; STRUCTURED-CLONE SATURATION</div>
+      <h2>Why <code>webContents.send</code> Freezes Electron UIs During 100+ tok/s Streaming</h2>
+      <p style="font-size:14.2px;color:var(--text-soft);margin-bottom:12px">
+        Calling <code>BrowserWindow.webContents.send()</code> inside every SSE, WebSocket, or local PTY chunk forces synchronous V8 structured-clone serialization on the main process and schedules multi-hundred-Hz IPC wakeups on the renderer's main frame loop. When 4 concurrent multi-code-block agent streams run simultaneously (<code>1,280</code> chunks), raw per-token dispatches consume <strong>81.8 ms</strong> of synchronous serialization CPU and starve React/Monaco layout frames.
+      </p>
+      <p style="font-size:14.2px;color:var(--text-soft)">
+        <strong>Drop-In Fix:</strong> Offload chunk ingestion to <code>detox.pushStreamDelta(streamId, delta, 34)</code> (<code>28 us</code> push <code>p99</code>). Native Rust worker threads coalesce bursts deterministically to <code>&lt;= 30 Hz</code> frame boundaries (cutting renderer IPC dispatches by <strong>97.5%</strong>) and drop to <strong>0.00% idle CPU</strong> whenever streams finish.
+      </p>
+    </article>
+
+    <article class="card" id="vscode-extensionhost-lag" style="margin-bottom:22px">
+      <div class="tag-label" style="margin-bottom:6px">BOTTLENECK 2 &bull; SHARED EXTENSIONHOST CONTENTION</div>
+      <h2>Eliminating VS Code <code>ExtensionHost</code> <code>webview.postMessage</code> &amp; Worktree Stalls</h2>
+      <p style="font-size:14.2px;color:var(--text-soft);margin-bottom:12px">
+        Every installed VS Code extension shares a single Node.js <code>ExtensionHost</code> event loop unless explicitly isolated. Combining uncoalesced <code>await panel.webview.postMessage(...)</code> calls with synchronous <code>fs.readdirSync</code> / <code>git status</code> walks across 25 linked Git worktrees produces <strong>205.5 ms</strong> <code>p99</code> event-loop lag—delaying editor completions, hover tooltips, and keystrokes across the entire IDE.
+      </p>
+      <p style="font-size:14.2px;color:var(--text-soft)">
+        <strong>Drop-In Fix:</strong> Move workspace and linked-worktree indexing onto parallel Rust threads via <code>await detox.queryWorkspaceGraph(roots)</code> alongside <code>34 ms</code> webview frame batching, reducing 25-worktree main-thread event-loop lag <code>p99</code> from <strong>205.5 ms down to 0.94 ms</strong> with zero <code>electron-rebuild</code> across Node 18–24+.
+      </p>
+    </article>
+
+    <article class="card" id="sqlite-busy-main-thread" style="margin-bottom:22px">
+      <div class="tag-label" style="margin-bottom:6px">BOTTLENECK 3 &bull; SYNCHRONOUS SQLITE WAL &amp; FSYNC BLOCKING</div>
+      <h2>Stopping <code>better-sqlite3</code> <code>SQLITE_BUSY</code> &amp; Synchronous Checkpoint Freezes</h2>
+      <p style="font-size:14.2px;color:var(--text-soft);margin-bottom:12px">
+        Synchronous SQLite bindings look fast on empty microbenchmarks, but under sustained session-state persistence (900 writes + WAL checkpoints while background workers read), synchronous <code>fsync</code> stalls block Node's main thread for <strong>2,380 ms</strong> cumulative wall time and trigger <code>SQLITE_BUSY</code> lock collisions—plus <code>NODE_MODULE_VERSION</code> ABI breakage on every Electron upgrade.
+      </p>
+      <p style="font-size:14.2px;color:var(--text-soft)">
+        <strong>Drop-In Fix:</strong> <code>await detox.appendLedgerEvent(sessionId, json)</code> executes crash-recoverable SQLite WAL persistence on a dedicated Rust worker thread (<strong>0.56 ms</strong> WAL append <code>p99</code>, <strong>0.71 ms</strong> main event-loop lag <code>p99</code>, bundled SQLite via ABI-stable Node-API).
+      </p>
+    </article>
+
+    <article class="card" id="orphan-child-processes" style="margin-bottom:30px">
+      <div class="tag-label" style="margin-bottom:6px">BOTTLENECK 4 &bull; ZOMBIE SUBAGENT &amp; MCP PROCESS TREES</div>
+      <h2>Preventing Orphan Grandchild Processes When Cancelling Node <code>child_process.spawn</code></h2>
+      <p style="font-size:14.2px;color:var(--text-soft);margin-bottom:12px">
+        When an Electron app spawns a shell, MCP server, language server, or CLI agent that spawns grandchild processes (<code>ripgrep</code>, Python, Node, Git), calling <code>child.kill()</code> on user cancel routinely leaves grandchild PIDs orphaned—leaking gigabytes of RAM and holding Windows file locks.
+      </p>
+      <p style="font-size:14.2px;color:var(--text-soft)">
+        <strong>Drop-In Fix:</strong> <code>detox.spawnConfinedTask(...)</code> enforces OS-level process-tree confinement across Windows, macOS, and Linux, guaranteeing <strong>0 orphan child PIDs and 0 late post-cancel chunks across 100/100 cancel-race seeds</strong>.
+      </p>
+    </article>
+
+    <section class="panel-grad" style="text-align:center">
+      <h2>Audit Your Own Electron or VS Code Codebase in 3 Seconds</h2>
+      <p style="color:var(--muted);font-size:14.5px;max-width:680px;margin:6px auto 18px">
+        Paste a single hot-path file into our client-side browser scanner, run our zero-dependency MIT CLI locally, or benchmark the prebuilt 3-OS native evaluation runtime:
+      </p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px">
+        <a class="btn btn-emerald" href="./audit.html" data-keep-ref>Open Browser Jank Scanner &rarr;</a>
+        <a class="btn btn-cyan" href="./index.html#pricing" data-keep-ref>View Commercial Licenses &amp; 15-Min Eval</a>
+      </div>
+    </section>
+
+    <footer>
+      Ferrite Native &bull; <a href="mailto:alec@ferritenative.com">alec@ferritenative.com</a> &bull; <a href="./index.html">Overview</a> &bull; <a href="./audit.html">Live Jank Scanner</a> &bull; <a href="./portal.html">Customer Portal</a>
+    </footer>
+  </div>
+</body>
+</html>

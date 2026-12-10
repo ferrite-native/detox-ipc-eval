@@ -1,0 +1,20 @@
+# Ferrite Native — @ferrite/detox-ipc (v0.1.8)
+
+> Prebuilt, zero-network native Rust N-API runtime that eliminates Electron UI freezes, VS Code ExtensionHost stalls, synchronous SQLite main-thread blocking, and orphan child-process trees across Windows x64, macOS ARM64, and Linux x64—with zero `electron-rebuild` across Node 18–24+ and Electron 28–45+.
+
+## Core Capabilities & Verified Benchmarks
+- **Off-Thread `<= 30 Hz` Stream Coalescing (`pushStreamDelta`):** Compresses 1,280 high-rate multi-code-block chunks down to 32 frame-paced batches (-97.5% IPC dispatches, 28 us push p99, 0.00% idle CPU when parked).
+- **Parallel Workspace & Linked Git-Worktree Indexing (`queryWorkspaceGraph`):** Cuts 25-worktree main-thread event-loop lag p99 from 205.5 ms down to 0.94 ms (205.5x less synchronous main-thread blocking).
+- **Off-Thread Crash-Recoverable SQLite WAL Queue (`appendLedgerEvent`):** Bundled SQLite off `libuv` (0.56 ms WAL append p99, 0.71 ms main event-loop lag p99, 214x less main-thread block).
+- **OS-Level Subprocess Tree Confinement (`spawnConfinedTask`):** 0 orphan grandchild PIDs and 0 late chunks across 100/100 cancel-race seeds.
+- **Zero Network Egress:** Public 3-OS GitHub Actions CI inspects PE/Mach-O/ELF symbol tables on every push to verify 0 socket, HTTP, TLS, or DNS imports.
+
+## Links
+- Homepage & Code Playground: https://ferritenative.com/
+- Browser Electron/VS Code Jank Scanner (100% Local): https://ferritenative.com/audit.html
+- Architecture & Symptom Guides: https://ferritenative.com/guides.html
+- Turnkey 2-Week Rust Transplant ($19,500): https://ferritenative.com/transplant.html
+- Customer & Binary SHA-256 Attestation Portal: https://ferritenative.com/portal.html
+- Free 15-Minute Evaluation Binary & 3-OS CI Audit: https://github.com/ferrite-native/detox-ipc-eval
+- Free MIT Static Repo Scanner CLI: https://github.com/ferrite-native/electron-jank-audit
+- Engineering & Enterprise Procurement Contact: mailto:alec@ferritenative.com
