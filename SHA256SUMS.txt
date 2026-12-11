@@ -1,0 +1,5 @@
+7651dd5d0cd6bb3591b1b59ab1a5457e8f05dc4a6b4074a67bfa9c36bd82e640  detox-ipc.darwin-arm64.node
+d19aba155924e025df21fe09210f08664edff6cf042d203089c415cb4b9d38d9  detox-ipc.darwin-x64.node
+5ae2cc1caa0fedc782ac14084fc9558f3f49da095a6d9f18d3475a9ce0e8a0a7  detox-ipc.linux-arm64-gnu.node
+fb4e999cc467ec75095eed367b885cce44d0f96d4c22402604d2003cd76b7460  detox-ipc.linux-x64-gnu.node
+28d7c22f6e007635dd10f11308c4fbda9f69d2309721c3bcd833cfe4737f2411  detox-ipc.win32-x64-msvc.node

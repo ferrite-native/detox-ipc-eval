@@ -1,0 +1,130 @@
+name: 5-Arch Benchmarks & Zero-Socket Binary Audit
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-and-benchmark:
+    name: Verify (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            label: linux-x64-gnu
+            addon: detox-ipc.linux-x64-gnu.node
+            native_exec: true
+          - os: ubuntu-24.04-arm
+            label: linux-arm64-gnu (ARM64 Linux)
+            addon: detox-ipc.linux-arm64-gnu.node
+            native_exec: true
+          - os: macos-latest
+            label: darwin-arm64 (Apple Silicon)
+            addon: detox-ipc.darwin-arm64.node
+            native_exec: true
+          - os: macos-latest
+            label: darwin-x64 (Intel Mac)
+            addon: detox-ipc.darwin-x64.node
+            native_exec: false
+          - os: windows-latest
+            label: win32-x64-msvc
+            addon: detox-ipc.win32-x64-msvc.node
+            native_exec: true
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20 (Zero Rebuild ABI Verification)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Verify SHA256SUMS.txt integrity across all 5 prebuilt binaries
+        shell: bash
+        run: |
+          node -e '
+            const fs = require("node:fs");
+            const crypto = require("node:crypto");
+            const lines = fs.readFileSync("SHA256SUMS.txt", "utf8").split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+            if (lines.length < 5) {
+              throw new Error(`Expected 5 entries in SHA256SUMS.txt, found ${lines.length}`);
+            }
+            for (const line of lines) {
+              const [expectedRaw, file] = line.split(/\s+/, 2);
+              const expected = expectedRaw.toLowerCase();
+              const actual = crypto.createHash("sha256").update(fs.readFileSync(file)).digest("hex").toLowerCase();
+              console.log(`  [SHA-256] ${file} => ${actual}`);
+              if (actual !== expected) {
+                throw new Error(`SHA-256 mismatch for ${file} (expected ${expected}, got ${actual})`);
+              }
+            }
+            console.log(`All ${lines.length} prebuilt .node binaries match SHA256SUMS.txt.`);
+          '
+
+      - name: Public Zero-Socket / Zero-Network Dynamic Import & Codesign Audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          BIN="${{ matrix.addon }}"
+          echo "=== Auditing OS dynamic imports & network symbols for ${BIN} ==="
+          if [ "${RUNNER_OS}" = "Linux" ]; then
+            readelf -d "${BIN}"
+          elif [ "${RUNNER_OS}" = "macOS" ]; then
+            otool -L "${BIN}"
+            /usr/bin/codesign --verify --strict --verbose=2 "${BIN}"
+          fi
+          node -e '
+            const fs = require("node:fs");
+            const bin = process.argv[1];
+            const raw = fs.readFileSync(bin);
+            const text = raw.toString("latin1");
+            if (process.platform === "win32") {
+              const dlls = [...new Set((text.match(/[A-Za-z0-9_-]+\.dll/gi) || []).map(s => s.toLowerCase()))].sort();
+              console.log("Imported Windows DLLs:", dlls.join(", "));
+            }
+            const forbidden = ["ws2_32.dll", "winhttp.dll", "wininet.dll", "libcurl", "libssl", "getaddrinfo", "reqwest", "https://", "http://"];
+            const lower = text.toLowerCase();
+            const hits = forbidden.filter(tok => lower.includes(tok));
+            if (hits.length > 0) {
+              throw new Error(`FAIL: Detected forbidden network/socket markers in ${bin}: ${hits.join(", ")}`);
+            }
+            console.log(`PASS: Zero socket, HTTP, TLS, or DNS resolver imports present in ${bin}.`);
+          ' "${BIN}"
+
+      - name: Smoke-test same binary on Node.js 20
+        if: ${{ matrix.native_exec }}
+        shell: bash
+        run: |
+          node -e "const { DetoxRuntime, isSupportedPlatform } = require('./index.js'); if (!isSupportedPlatform()) process.exit(1); const rt = DetoxRuntime.init(); const d = rt.diagnostics(); console.log('Node', process.version, 'diagnostics:', d); if (!d.unlicensed_evaluation) process.exit(1); rt.shutdown();"
+
+      - name: Setup Node.js 22 LTS (Zero Rebuild)
+        if: ${{ matrix.native_exec }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Run Static Electron Jank Audit CLI (--audit)
+        if: ${{ matrix.native_exec }}
+        shell: bash
+        run: |
+          node bench/repro-suite.mjs --audit examples
+
+      - name: Verify Zero-Idle-Wakeup Event-Driven Ticker
+        if: ${{ matrix.native_exec }}
+        shell: bash
+        run: |
+          node bench/test-zero-idle-ticker.mjs
+
+      - name: Run Full 4-Preset Native Rust Torture Benchmark Suite (Node 22)
+        if: ${{ matrix.native_exec }}
+        shell: bash
+        run: |
+          node bench/repro-suite.mjs --preset all
